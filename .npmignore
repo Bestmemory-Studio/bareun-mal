@@ -1,0 +1,13 @@
+node_modules/
+scripts/
+test.js
+*.test.js
+*.spec.js
+.gitignore
+.npmignore
+.env
+.vscode/
+.idea/
+coverage/
+*.log
+*.tgz

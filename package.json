@@ -1,0 +1,24 @@
+{
+  "name": "bareun-mal",
+  "version": "1.0.0",
+  "description": "High-coverage Korean and English profanity, slang, and hate speech filter engine",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "src/",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "build:dict": "node scripts/build-dictionary.js",
+    "prepublishOnly": "npm run build:dict",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "bareun-mal",
+    "profanity-filter",
+    "korean-profanity",
+    "english-profanity",
+    "hate-speech"
+  ],
+  "license": "MIT"
+}
