@@ -30,7 +30,7 @@ export interface FilterOptions {
   }>;
 }
 
-export class bareun-mal {
+export class bareunMal {
   constructor(options?: FilterOptions);
   addWords(category: FilterCategory, words: string[]): void;
   addExceptions(words: string[]): void;
@@ -42,4 +42,4 @@ export class bareun-mal {
   checkSync(text: string): FilterResult;
 }
 
-export default bareun-mal;
+export default bareunMal;

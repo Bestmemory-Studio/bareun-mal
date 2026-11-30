@@ -1,7 +1,7 @@
 {
   "name": "bareun-mal",
   "version": "1.0.0",
-  "description": "High-coverage Korean and English profanity, slang, and hate speech filter engine",
+  "description": "Bareun-mal Profanity Filter Library",
   "main": "./src/index.js",
   "types": "./index.d.ts",
   "files": [

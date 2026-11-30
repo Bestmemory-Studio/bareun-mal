@@ -4,7 +4,7 @@ const { buildIndex, evaluateText } = require('./engine');
 
 const DEFAULT_CATEGORIES = ['profanity', 'slang', 'sexual', 'hate', 'english'];
 
-class bareun-mal {
+class bareunMal {
   constructor(options = {}) {
     this.threshold = typeof options.threshold === 'number' ? options.threshold : 0.7;
     const categoryOption = options.enabledCategories || options.categories || DEFAULT_CATEGORIES;
@@ -90,4 +90,4 @@ class bareun-mal {
   }
 }
 
-module.exports = bareun-mal;
+module.exports = bareunMal;
