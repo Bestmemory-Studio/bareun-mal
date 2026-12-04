@@ -10,7 +10,8 @@ npm install bareun-mal
 ```js
 const bareunMal = require('bareun-mal');
 
-const result = bareunMal('Sample text');
+const filter = new bareunMal();
+const result = filter.checkSync('Sample text');
 console.log(result);
 ```
 
