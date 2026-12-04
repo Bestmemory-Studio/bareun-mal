@@ -1,6 +1,6 @@
 {
   "name": "bareun-mal",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "description": "Bareun-mal Profanity Filter Library",
   "main": "./src/index.js",
   "types": "./index.d.ts",

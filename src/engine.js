@@ -32,8 +32,10 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'profanity', root: '반초성-시발', pattern: /(?:^|[^가-힣])(?:ㅅ|人)발|시(?:ㅂ|1)(?:$|[^가-힣])/ },
   { category: 'profanity', root: '반초성-병신', pattern: /(?:^|[^가-힣])ㅂ신|병(?:ㅅ|1)(?:$|[^가-힣])/ },
   { category: 'profanity', root: '반초성-지랄', pattern: /(?:^|[^가-힣])지(?:ㄹr|랄)|ㅈ랄/i },
+  { category: 'profanity', root: '반초성-좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/ },
+  { category: 'profanity', root: '반초성-좆같', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*같/ },
   { category: 'slang', root: '반초성-닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/i },
-  { category: 'profanity', root: '느그마(변형)', pattern: /느(?:그|rm|ㄱㅡ)마/i },
+  { category: 'profanity', root: '느그마(변형)', pattern: /(?:느|늑)(?:그|금|근|rm|ㄱㅡ)마/i },
   { category: 'profanity', root: '애미(패드립)', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/ },
   { category: 'profanity', root: '시발점-욕설악용', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/ }
 ];
@@ -76,18 +78,24 @@ const CONTEXTUAL_RULES = [
     category: 'english',
     root: 'english-insult-phrase',
     pattern: /\b(eat my ass|suck my dick|shut the fuck up|piece of shit|dumb ass)\b/i
+  },
+  {
+    category: 'profanity',
+    root: '좆까(변형)',
+    pattern: /(?:좆|줫|좃|ㅈ)\s*(?:이나\s*)?까(?:잡숴|잡수|먹|드|라|세|지|고|는|면)/
   }
 ];
 
 const EXTRA_SAFE_EXCEPTIONS = [
-  '날씨발표',
-  '병신년',
-  '8등신',
-  '출발기차',
-  '지랄탄',
-  '새끼개',
-  '다음부터',
-  '다음부턴'
+  '날씨발표', '다시발송', '일시발급', '즉시발급', '동시발생', '수시발생', '시발역',
+  '병신년', '질병신고', '전염병신고',
+  '8등신', '등신대', '등신불',
+  '출발기차', '지랄탄',
+  '새끼개', '새끼손가락', '새끼발가락', '새끼고양이', '새끼강아지', '새끼호랑이',
+  '다음부터', '다음부턴',
+  '이기자지자', '부자지간', '모자지간', '사자지간', '혼자지내',
+  '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
+  '오랄비', '오랄테스트'
 ];
 
 function createTrie() {
