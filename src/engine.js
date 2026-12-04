@@ -21,6 +21,8 @@ const BUILTIN_ENGLISH_CORE = [
   'porn', 'hentai', 'rape', 'rapist', 'pedophile', 'nazi', 'cumshot'
 ];
 
+const MIDDLE_FINGER_PATTERN = /(?:^|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])ㅗ+(?:$|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])/;
+
 const DIRECT_BYPASS_PATTERNS = [
   { category: 'profanity', root: '뻐큐(기호)', pattern: /🖕|凸/ },
   { category: 'hate', root: '나치(심볼)', pattern: /卐|卍/ },
@@ -32,7 +34,8 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'profanity', root: '반초성-지랄', pattern: /(?:^|[^가-힣])지(?:ㄹr|랄)|ㅈ랄/i },
   { category: 'slang', root: '반초성-닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/i },
   { category: 'profanity', root: '느그마(변형)', pattern: /느(?:그|rm|ㄱㅡ)마/i },
-  { category: 'profanity', root: '애미(패드립)', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/ }
+  { category: 'profanity', root: '애미(패드립)', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/ },
+  { category: 'profanity', root: '시발점-욕설악용', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/ }
 ];
 
 const STANDALONE_REVERSED_WORDS = new Map([
@@ -81,7 +84,8 @@ const EXTRA_SAFE_EXCEPTIONS = [
   '병신년',
   '8등신',
   '출발기차',
-  '지랄탄'
+  '지랄탄',
+  '새끼개'
 ];
 
 function createTrie() {
@@ -202,10 +206,16 @@ function maskExceptions(text, exceptionEntries) {
   for (const entry of exceptionEntries) {
     if (!entry.clean) continue;
     if (!compactAlnum.includes(entry.clean) && !compactAlphaHangul.includes(entry.clean)) continue;
-    masked = masked.replace(entry.regex, (match) => {
+    masked = masked.replace(entry.regex, (match, offset, fullStr) => {
+      if (entry.clean === '시발점') {
+        const before = fullStr.slice(Math.max(0, offset - 6), offset);
+        const after = fullStr.slice(offset + match.length);
+        if (/(?:야이|이|저|그|개|씹)\s*$/.test(before) || /^\s*(?:년|놈|새끼|새키|련|아|야)/.test(after)) {
+          return match;
+        }
+      }
       if (/새끼$/.test(entry.clean)) {
-        const idx = masked.indexOf(match);
-        const after = masked.slice(idx + match.length);
+        const after = fullStr.slice(offset + match.length);
         if (/^\s*(같은|놈|년|야|아|들)/.test(after)) {
           return match.replace(/새끼$/, ' 새끼');
         }
@@ -238,6 +248,10 @@ function evaluateText(rawText, index, enabledCategories) {
       score: Number((weight * multiplier * ambiguityPenalty).toFixed(2))
     });
   };
+
+  if (MIDDLE_FINGER_PATTERN.test(rawStr) || MIDDLE_FINGER_PATTERN.test(safeText)) {
+    recordHit('profanity', '뻐큐(기호)', 'bypass', 1.0);
+  }
 
   const trimmedRaw = rawStr.trim();
   const revHit = STANDALONE_REVERSED_WORDS.get(trimmedRaw);
@@ -278,10 +292,9 @@ function evaluateText(rawText, index, enabledCategories) {
     });
   }
 
-  const isPureEnglishSentence =
-    !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(safeText) &&
-    views.enTokens.length >= 2 &&
-    views.enTokens.every((t) => index.englishSet.has(t) || /^[a-z]{2,}$/.test(t));
+  const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(safeText);
+  const hasEnglishWords = /[a-zA-Z]{2,}/.test(safeText);
+  const isLatinOrLogText = !hasHangul && hasEnglishWords;
 
   searchTrie(index.koreanJamoTrie, views.jamo, (item) => {
     recordHit(item.category, item.root, 'jamo', 0.95);
@@ -291,7 +304,7 @@ function evaluateText(rawText, index, enabledCategories) {
       recordHit(item.category, item.root, 'jamo', 0.95);
     });
   }
-  if (!isPureEnglishSentence && views.qwertyJamo) {
+  if (!isLatinOrLogText && views.qwertyJamo) {
     searchTrie(index.koreanJamoTrie, views.qwertyJamo, (item) => {
       recordHit(item.category, item.root, 'qwerty', 0.9);
     });
@@ -302,7 +315,7 @@ function evaluateText(rawText, index, enabledCategories) {
       recordHit(item.category, item.root, 'chosung', 0.88);
     });
   }
-  if (!isPureEnglishSentence && views.qwertyConsonants) {
+  if (!isLatinOrLogText && views.qwertyConsonants) {
     searchTrie(index.koreanChosungTrie, views.qwertyConsonants, (item) => {
       recordHit(item.category, item.root, 'qwerty-chosung', 0.85);
     });

@@ -131,6 +131,12 @@ function stripInvisibleAndMarks(str) {
     .replace(/[\u0300-\u036F]/g, '');
 }
 
+function stripEmojiCodes(str) {
+  return str
+    .replace(/<a?:[a-zA-Z0-9_]+:\d+>/g, '')
+    .replace(/:[a-zA-Z0-9_+-]{1,32}:/g, '');
+}
+
 function mapMathAndEnclosedCodePoint(cp) {
   if (cp >= 0x249c && cp <= 0x24b5) return String.fromCharCode(cp - 0x249c + 97);
   if (cp >= 0x24b6 && cp <= 0x24cf) return String.fromCharCode(cp - 0x24b6 + 65);
@@ -274,17 +280,22 @@ function collapseStretchedVowels(jamoStr) {
 
 function convertMixedHangulQwerty(str) {
   return str
-    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([rR])(?=[가-힣ㄱ-ㅎㅏ-ㅣ\s]|$)/g, '$1ㅏ')
+    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])rI/g, '$1ㅐ')
+    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([rR])(?=[가-힣ㄱ-ㅎㅏ-ㅣI|1!l\s]|$)/g, '$1ㅏ')
     .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])1(?=[가-힣ㄱ-ㅎㅏ-ㅣ\s]|$)/g, '$1ㅣ')
     .replace(/si(?=[ㄱ-ㅎㅏ-ㅣ가-힣])/gi, '시')
-    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([a-zA-Z]{2,4})/g, (_, kr, en) => kr + qwertyToJamo(en))
+    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([a-zA-Z]{2,4})/g, (full, kr, en) => {
+      if (/^[I|l]+$/.test(en)) return kr + 'ㅣ'.repeat(en.length);
+      return kr + qwertyToJamo(en);
+    })
     .replace(/([a-zA-Z]{2,4})([가-힣ㄱ-ㅎㅏ-ㅣ])/g, (_, en, kr) => qwertyToJamo(en) + kr);
 }
 
 function createTextViews(rawText, preStrippedUrls = false) {
   const rawStr = String(rawText || '');
   const emojiHits = extractEmojiHits(rawStr);
-  const stripped = stripInvisibleAndMarks(rawStr);
+  const emojiCodeStripped = stripEmojiCodes(rawStr);
+  const stripped = stripInvisibleAndMarks(emojiCodeStripped);
   const normalized = normalizeCompatJamoAndWidth(stripped);
   const collapsed = normalized.replace(/([^\s])\1{2,}/g, '$1$1');
   const withoutUrls = preStrippedUrls ? collapsed : collapsed.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
@@ -314,7 +325,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const qwertyRaw = qwertyTokens.map(qwertyToJamo).join('');
   const qwertyDecomposed = decomposeHangul(qwertyRaw);
 
-  const shortQwertyOnlyTokens = qwertyTokens.filter((tok) => tok.length <= 3);
+  const shortQwertyOnlyTokens = qwertyTokens.filter((tok) => tok.length >= 2 && tok.length <= 3 && !/^[A-Z][a-z]+$/.test(tok));
   const shortQwertyConsonants = decomposeHangul(shortQwertyOnlyTokens.map(qwertyToJamo).join('')).standaloneConsonants;
 
   const camelSplit = multiMapped

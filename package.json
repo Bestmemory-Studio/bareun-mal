@@ -1,6 +1,6 @@
 {
   "name": "bareun-mal",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Bareun-mal Profanity Filter Library",
   "main": "./src/index.js",
   "types": "./index.d.ts",
@@ -20,6 +20,5 @@
     "english-profanity",
     "hate-speech"
   ],
-  "license": "MIT",
-  "private": true
+  "license": "MIT"
 }
