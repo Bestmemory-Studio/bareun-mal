@@ -85,7 +85,9 @@ const EXTRA_SAFE_EXCEPTIONS = [
   '8등신',
   '출발기차',
   '지랄탄',
-  '새끼개'
+  '새끼개',
+  '다음부터',
+  '다음부턴'
 ];
 
 function createTrie() {

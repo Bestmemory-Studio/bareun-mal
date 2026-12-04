@@ -135,7 +135,7 @@ const SAFE_WHITELIST = new Set([
   '개나리', '개구리', '개미', '조개', '날개', '안개', '무지개', '소개', '거미', '친구', '동그라미',
   '뒤져보', '뒤져봐', '뒤져본', '뒤져봄', '뒤질뻔', '카카오', '카톡', '카페', '카드', '니가', '내가', '너가', '우리가',
   '라운지', '운지버섯', '미친듯', '미친듯이', '미친척', '걸레질', '걸레짝', '호모사피엔스', '쓰레기통', '쓰레기봉투', '분리수거',
-  '성관계교육', '성교육', '콘돔사용법', '신병교육대', '발시려', '나존재',
+  '성관계교육', '성교육', '콘돔사용법', '신병교육대', '발시려', '나존재', '다음부터', '다음부턴',
   'class', 'pass', 'grass', 'glass', 'mass', 'bass', 'brass', 'sass', 'classic', 'classify', 'password', 'passage', 'passenger',
   'assassin', 'assassinate', 'asset', 'assist', 'assistant', 'associate', 'assume', 'assure',
   'cockpit', 'cocktail', 'peacock', 'hancock', 'hitchcock',
