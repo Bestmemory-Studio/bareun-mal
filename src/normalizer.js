@@ -7,6 +7,20 @@ const COMPLEX_JONG = {
   'ㄼ': 'ㄹㅂ', 'ㄽ': 'ㄹㅅ', 'ㄾ': 'ㄹㅌ', 'ㄿ': 'ㄹㅍ', 'ㅀ': 'ㄹㅎ', 'ㅄ': 'ㅂㅅ'
 };
 
+const PHONETIC_JAMO_MAP = {
+  'ㄲ': 'ㄱ', 'ㅋ': 'ㄱ',
+  'ㄸ': 'ㄷ', 'ㅌ': 'ㄷ',
+  'ㅃ': 'ㅂ', 'ㅍ': 'ㅂ',
+  'ㅆ': 'ㅅ',
+  'ㅉ': 'ㅈ', 'ㅊ': 'ㅈ',
+  'ㅔ': 'ㅐ', 'ㅒ': 'ㅐ', 'ㅖ': 'ㅐ',
+  'ㅑ': 'ㅏ', 'ㅘ': 'ㅏ',
+  'ㅕ': 'ㅓ', 'ㅝ': 'ㅓ',
+  'ㅛ': 'ㅗ', 'ㅜ': 'ㅗ', 'ㅠ': 'ㅗ',
+  'ㅟ': 'ㅣ', 'ㅢ': 'ㅣ', 'ㅡ': 'ㅣ',
+  'ㅙ': 'ㅐ', 'ㅚ': 'ㅐ', 'ㅞ': 'ㅐ'
+};
+
 const CHOSUNG_SET = new Set(CHOSUNG);
 const JUNGSUNG_SET = new Set(JUNGSUNG);
 
@@ -237,6 +251,14 @@ function qwertyToJamo(text) {
   return out;
 }
 
+function toPhoneticJamo(jamoStr) {
+  let out = '';
+  for (const ch of jamoStr) {
+    out += PHONETIC_JAMO_MAP[ch] || ch;
+  }
+  return out;
+}
+
 function decomposeHangul(text) {
   let jamo = '';
   let standaloneConsonants = '';
@@ -269,7 +291,7 @@ function decomposeHangul(text) {
     }
   }
 
-  return { jamo, standaloneConsonants };
+  return { jamo, standaloneConsonants, phoneticJamo: toPhoneticJamo(jamo) };
 }
 
 function collapseStretchedVowels(jamoStr) {
@@ -305,10 +327,29 @@ function createTextViews(rawText, preStrippedUrls = false) {
 
   const mixedConverted = convertMixedHangulQwerty(withoutTimeExpressions);
   const krMapped = applyCharMap(mixedConverted, KR_VISUAL_MAP).toLowerCase();
-  const krCompact = krMapped.replace(/[^a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+
+  const krWords = krMapped
+    .replace(/[^a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const krCompact = krWords.join('');
   const krNoDigits = krCompact.replace(/[0-9]/g, '');
 
-  const { jamo, standaloneConsonants } = decomposeHangul(krNoDigits);
+  const krWordViews = krWords.map((w) => {
+    const cleanW = w.replace(/[0-9]/g, '');
+    const dec = decomposeHangul(cleanW);
+    return {
+      raw: w,
+      clean: cleanW,
+      jamo: dec.jamo,
+      phoneticJamo: dec.phoneticJamo,
+      stretchedJamo: collapseStretchedVowels(dec.jamo),
+      consonants: dec.standaloneConsonants
+    };
+  });
+
+  const { jamo, standaloneConsonants, phoneticJamo } = decomposeHangul(krNoDigits);
   const stretchedJamo = collapseStretchedVowels(jamo);
 
   const qwertyTokens = multiMapped
@@ -352,9 +393,12 @@ function createTextViews(rawText, preStrippedUrls = false) {
     raw: rawText,
     emojiHits,
     qwertyDirectHits,
+    krWords,
+    krWordViews,
     krCompact,
     krNoDigits,
     jamo,
+    phoneticJamo,
     stretchedJamo,
     standaloneConsonants,
     qwertyJamo: qwertyDecomposed.jamo,
@@ -366,5 +410,6 @@ function createTextViews(rawText, preStrippedUrls = false) {
 
 module.exports = {
   decomposeHangul,
+  toPhoneticJamo,
   createTextViews
 };
