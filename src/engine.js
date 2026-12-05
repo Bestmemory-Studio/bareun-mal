@@ -40,20 +40,25 @@ const BOUNDARY_STRICT_ROOTS = new Set([
   '틀', '두창', '냄비', '노괴', '다운이', '변태', '양반', '충', '폐급', '호모', '젖', '아다', '걸레', '씹', '좆'
 ]);
 
+const SAFE_PREFIX_BEFORE_STRICT = new Set([
+  '에라이', '아이고', '어이구', '이런', '저런', '그놈의', '개', '왕', '핵', '존나', '졸라', '씹', '미친'
+]);
+
 const EXCLUDED_FALSE_POSITIVE_WORDS = new Set([
-  '개상', '개상놈', '개상년', '개상것', '개불', '노체', '누체', '고무통', '모링', '도요타', '새부', '물소', '포도', '석녀', '야리다', '어저미', '언년이', '엔장', '장뚜룸', '두루애', '뭉근놈', '몽근놈', '새쓰개', '빠돼상', '상판대기'
+  '개상', '개상놈', '개상년', '개상것', '개불', '노체', '누체', '고무통', '모링', '도요타', '새부', '물소', '포도', '석녀', '야리다', '어저미', '언년이', '엔장', '장뚜룸', '두루애', '뭉근놈', '몽근놈', '새쓰개', '빠돼상', '상판대기',
+  '시발점', '시발역', '시발택시', '시발자동차', '병신년', '등신대', '등신불', '지랄탄', '보지마', '보지말', '자지마', '자지말', '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추'
 ]);
 
 const ALWAYS_DETECT_SUBSTRINGS = [
-  { category: 'profanity', root: '년아', pattern: /(?:^|[가-힣\s])년(?:아|야|놈|들)(?:$|[\s.,!?]|$)/ },
-  { category: 'sexual', root: '딸치', pattern: /(?:\d+\s*)?딸(?:치|질|딸이)|(?:^|[^가-힣])(?:폭|광|연)딸(?:$|[^가-힣])/ },
-  { category: 'sexual', root: '섹스', pattern: /섹스/ },
-  { category: 'profanity', root: '좆같', pattern: /[좆좃졷죶](?:같|가튼|까|밥|만이|물|대가리|심|집|빨)/ },
-  { category: 'profanity', root: '병신(연음/복합)', pattern: /(?:병|빙|븅|등)\s*시\s*나|병신|엠창|존나|호로샊/ },
-  { category: 'profanity', root: '개시발', pattern: /개시발|씨발|시8놈|시발(?!점|역|택시|자동차|음|유)/ },
-  { category: 'hate', root: '고인비하', pattern: /mc\s*(?:무현|정희)|노무현\s*자살/i },
-  { category: 'sexual', root: '따먹/떡치', pattern: /(?:따먹|떡치|발기|매춘|윤락|성교)(?:자|어|었|하|되|된다|할|부|녀|남)?/ },
-  { category: 'slang', root: '깝치/엿같', pattern: /(?:깝치|깝죽|엿같|개같|씹같)(?:지마|대지마|네|다|은|아|어)?/ }
+  { category: 'profanity', root: '년아', pattern: /(?:^|[가-힣\s])년(?:아|야|놈|들)(?:$|[\s.,!?]|$)/g },
+  { category: 'sexual', root: '딸치', pattern: /(?:\d+\s*)?딸(?:치|질|딸이)|(?:^|[^가-힣])(?:폭|광|연)딸(?:$|[^가-힣])/g },
+  { category: 'sexual', root: '섹스', pattern: /섹스/g },
+  { category: 'profanity', root: '좆같', pattern: /[좆좃졷죶](?:같|가튼|까|밥|만이|물|대가리|심|집|빨)/g },
+  { category: 'profanity', root: '병신', pattern: /(?:병|빙|븅|등)\s*시\s*나|병신|엠창|존나|호로샊/g },
+  { category: 'profanity', root: '시발', pattern: /개시발|씨발|시8놈|싯팔|씨팔|시팔|십팔|씹할|쓋발|싀발|싀팔|씌팔|쉬팔|슈팔|시봘|씨봘|시발(?!점|역|택시|자동차|음|유)/g },
+  { category: 'hate', root: '고인비하', pattern: /mc\s*(?:무현|정희)|노무현\s*자살/gi },
+  { category: 'sexual', root: '성적표현', pattern: /(?:따먹|떡치|발기|매춘|윤락|성교)(?:자|어|었|하|되|된다|할|부|녀|남)?/g },
+  { category: 'slang', root: '비속어', pattern: /(?:깝치|깝죽|엿같|개같|씹같)(?:지마|대지마|네|다|은|아|어)?/g }
 ];
 
 const BUILTIN_ENGLISH_CORE = [
@@ -80,86 +85,86 @@ const BUILTIN_INTL_CORE = [
 const CJK_LANGS = new Set(['japanese', 'chinese']);
 const SPACE_DELIMITED_INTL_LANGS = new Set(['russian', 'spanish', 'french', 'german', 'portuguese']);
 
-const MIDDLE_FINGER_PATTERN = /(?:^|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])ㅗ+(?:$|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])/;
+const MIDDLE_FINGER_PATTERN = /(?:^|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])(ㅗ+)(?:$|[\s"'`.,!?~@#$%^&*()[\]{}<>/\\|_-])/g;
 
 const DIRECT_BYPASS_PATTERNS = [
-  { category: 'profanity', root: '뻐큐(기호)', pattern: /🖕|凸/ },
-  { category: 'hate', root: '나치(심볼)', pattern: /卐|卍/ },
-  { category: 'english', root: 'dumbass', pattern: /dumb\s*ass/i },
-  { category: 'english', root: 'bitch(control-bypass)', pattern: /b[\s\r\n\t]+i[\s\r\n\t]+t[\s\r\n\t]+(?:r[\s\r\n\t]+)?c[\s\r\n\t]+h/i },
-  { category: 'english', root: 'asshole', pattern: /a\s*[$s5§]\s*[$s5§]\s*h\s*o\s*l\s*e/i },
-  { category: 'profanity', root: '18놈/10새끼(숫자우회)', pattern: /(?:18|①⑧|10|⑩)\s*(?:놈|새끼|새키|팔|년|련)/ },
-  { category: 'profanity', root: '반초성-시발', pattern: /(?:^|[^가-힣])(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?발|시(?:ㅂ|1)(?:$|[^가-힣])/ },
-  { category: 'profanity', root: '반초성-병신', pattern: /(?:^|[^가-힣])ㅂ[^가-힣\s]{0,2}신|병(?:ㅅ|1)(?:$|[^가-힣])/ },
-  { category: 'profanity', root: '반초성-지랄', pattern: /(?:^|[^가-힣])지(?:ㄹr|랄)|ㅈ[^가-힣\s]{0,2}랄/i },
-  { category: 'profanity', root: '반초성-좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/ },
-  { category: 'profanity', root: '반초성-좆같', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*같/ },
-  { category: 'slang', root: '반초성-닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/i },
-  { category: 'profanity', root: '느그마(변형)', pattern: /(?:느|늑)(?:그|금|근|rm|ㄱㅡ)마/i },
-  { category: 'profanity', root: '애미(패드립)', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/ },
-  { category: 'profanity', root: '시발점-욕설악용', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/ },
-  { category: 'profanity', root: '개새끼(축약변형)', pattern: /(?:^|[^가-힣])[개게걔계][싯싓씟쒸쒻시씨][빨발팔벌]/ },
-  { category: 'profanity', root: '개새끼(모음변형)', pattern: /(?:^|[^가-힣])[개게걔계][새쌔세쎄][끼키퀴쾨]/ },
-  { category: 'hate', root: '일베기호', pattern: /\^슨\^|\^노\^/ }
+  { category: 'profanity', root: '뻐큐', pattern: /🖕|凸/g },
+  { category: 'hate', root: '나치', pattern: /卐|卍/g },
+  { category: 'english', root: 'dumbass', pattern: /dumb\s*ass/gi },
+  { category: 'english', root: 'bitch', pattern: /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi },
+  { category: 'english', root: 'asshole', pattern: /a\s*[$s5§]\s*[$s5§]\s*h\s*o\s*l\s*e/gi },
+  { category: 'profanity', root: '18놈', pattern: /(?:18|①⑧|10|⑩)\s*(?:놈|새끼|새키|팔|년|련)/g },
+  { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?발|시(?:ㅂ|1)(?:$|[^가-힣]))/g },
+  { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}신|병(?:ㅅ|1)(?:$|[^가-힣]))/g },
+  { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄)|ㅈ[^가-힣\s]{0,2}랄)/gi },
+  { category: 'profanity', root: '좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/g },
+  { category: 'profanity', root: '좆같', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*같/g },
+  { category: 'slang', root: '닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/gi },
+  { category: 'profanity', root: '느그마', pattern: /(?:느|늑)(?:그|금|근|rm|ㄱㅡ)마/gi },
+  { category: 'profanity', root: '애미', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/g },
+  { category: 'profanity', root: '시발점', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/g },
+  { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][싯싓씟쒸쒻시씨][빨발팔벌]/g },
+  { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][새쌔세쎄][끼키퀴쾨]/g },
+  { category: 'hate', root: '일베기호', pattern: /\^슨\^|\^노\^/g }
 ];
 
 const SPACED_BYPASS_ROOTS = [
-  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])(?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|바|방|부랄|불알)(?:$|[\s.,!?]|놈|년|새|야|아|것|거)/ },
-  { category: 'profanity', root: '병신', pattern: /(?:^|[\s.,!?])(?:병|븅|빙|뼝)\s+(?:신|쉰|씬)(?:$|[\s.,!?]|놈|년|새|야|아|같|짓)/ },
-  { category: 'profanity', root: '지랄', pattern: /(?:^|[\s.,!?])(?:지|찌|쥐)\s+(?:랄|럴|롤)(?:$|[\s.,!?]|하|맞|염|병|이|을)/ },
-  { category: 'profanity', root: '새끼', pattern: /(?:^|[\s.,!?])(?:새|쌔|세|쉐|색)\s+(?:끼|키|기|히)(?:$|[\s.,!?]|들|야|아|가|는|를)/ },
-  { category: 'profanity', root: '존나', pattern: /(?:^|[\s.,!?])(?:존|졸|쪼)\s+(?:나|라|니|내)(?:$|[\s.,!?])/ },
-  { category: 'sexual', root: '섹스', pattern: /(?:^|[\s.,!?])섹\s+스(?:$|[\s.,!?]|하|할|파)/ }
+  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])((?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|바|방|부랄|불알)(?:놈|년|새|야|아|것|거)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '병신', pattern: /(?:^|[\s.,!?])((?:병|븅|빙|뼝)\s+(?:신|쉰|씬)(?:놈|년|새|야|아|같|짓)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '지랄', pattern: /(?:^|[\s.,!?])((?:지|찌|쥐)\s+(?:랄|럴|롤)(?:하|맞|염|병|이|을)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '새끼', pattern: /(?:^|[\s.,!?])((?:새|쌔|세|쉐|색)\s+(?:끼|키|기|히)(?:들|야|아|가|는|를)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '존나', pattern: /(?:^|[\s.,!?])((?:존|졸|쪼)\s+(?:나|라|니|내))(?:$|[\s.,!?])/g },
+  { category: 'sexual', root: '섹스', pattern: /(?:^|[\s.,!?])(섹\s+스(?:하|할|파)?)(?:$|[\s.,!?])/g }
 ];
 
 const STANDALONE_REVERSED_WORDS = new Map([
-  ['발시', { category: 'profanity', root: '시발(역순)' }],
-  ['신병', { category: 'profanity', root: '병신(역순)' }],
-  ['랄지', { category: 'profanity', root: '지랄(역순)' }],
-  ['끼새', { category: 'profanity', root: '새끼(역순)' }],
-  ['나존', { category: 'profanity', root: '존나(역순)' }]
+  ['발시', { category: 'profanity', root: '시발' }],
+  ['신병', { category: 'profanity', root: '병신' }],
+  ['랄지', { category: 'profanity', root: '지랄' }],
+  ['끼새', { category: 'profanity', root: '새끼' }],
+  ['나존', { category: 'profanity', root: '존나' }]
 ]);
 
 const CONTEXTUAL_RULES = [
   {
     category: 'profanity',
-    root: '패드립-부모비하문맥',
-    pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모)(?:가|는|를|도|의|한테|에게|\s)+.{0,10}(하늘나라|뒤졌|죽었|없냐|없네|없는|가셨|창녀|창년|걸레|보지|자지|홀수)/
+    root: '패드립',
+    pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모)(?:가|는|를|도|의|한테|에게|\s)+.{0,10}(하늘나라|뒤졌|죽었|없냐|없네|없는|가셨|창녀|창년|걸레|보지|자지|홀수)/g
   },
   {
     category: 'profanity',
-    root: '패드립-가족모욕',
-    pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/
+    root: '패드립',
+    pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/g
   },
   {
     category: 'english',
-    root: 'english-family-insult',
-    pattern: /\b(?:your|ur)\s+(?:mother|mom|mum|mama)\b/i
+    root: 'your mother',
+    pattern: /\b(?:your|ur)\s+(?:mother|mom|mum|mama)\b/gi
   },
   {
     category: 'sexual',
-    root: '성희롱-신체접촉요구',
-    pattern: /(가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/
+    root: '성희롱',
+    pattern: /(가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
   },
   {
     category: 'sexual',
-    root: '성희롱-성행위암시',
-    pattern: /(나랑|같이|오늘밤|모텔|침대).{0,10}(자자|할래|하자|먹자|따먹|박자|갈래)/
+    root: '성희롱',
+    pattern: /(나랑|같이|오늘밤|모텔|침대).{0,10}(자자|할래|하자|먹자|따먹|박자|갈래)/g
   },
   {
     category: 'slang',
-    root: '위협-자해사망유도',
-    pattern: /(나가|그냥|빨리|어서|go).{0,8}(뒤져|죽어|뒈져|자살|kill yourself)/i
+    root: '자해유도',
+    pattern: /(나가|그냥|빨리|어서|go).{0,8}(뒤져|죽어|뒈져|자살|kill yourself)/gi
   },
   {
     category: 'english',
-    root: 'english-insult-phrase',
-    pattern: /\b(eat my ass|suck my dick|shut the fuck up|piece of shit|dumb ass)\b/i
+    root: 'insult',
+    pattern: /\b(eat my ass|suck my dick|shut the fuck up|piece of shit|dumb ass)\b/gi
   },
   {
     category: 'profanity',
-    root: '좆까(변형)',
-    pattern: /(?:좆|줫|좃|ㅈ)\s*(?:이나\s*)?까(?:잡숴|잡수|먹|드|라|세|지|고|는|면)/
+    root: '좆까',
+    pattern: /(?:좆|줫|좃|ㅈ)\s*(?:이나\s*)?까(?:잡숴|잡수|먹|드|라|세|지|고|는|면)/g
   }
 ];
 
@@ -167,10 +172,25 @@ const EXTRA_SAFE_EXCEPTIONS = [
   '시발점', '시발역', '병신년', '8등신', '등신대', '등신불', '출발기차', '지랄탄',
   '새끼개', '새끼손가락', '새끼발가락', '새끼고양이', '새끼강아지', '새끼호랑이',
   '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
-  '오랄비', '오랄테스트', '호모사피엔스', '운지버섯'
+  '오랄비', '오랄테스트', '호모사피엔스', '운지버섯', '에라이'
 ];
 
 const SKIP_EXACT_MASKING = new Set(['개시발', '노무현', 'cu']);
+
+const CATEGORY_REPLACEMENTS = {
+  profanity: '[고운말]',
+  slang: '[순화어]',
+  sexual: '[부적절한 표현]',
+  hate: '[혐오 표현]',
+  english: '[censored]',
+  japanese: '[不適切な表現]',
+  chinese: '[屏蔽词]',
+  russian: '[цензура]',
+  spanish: '[censurado]',
+  french: '[censuré]',
+  german: '[zensiert]',
+  portuguese: '[censurado]'
+};
 
 function createTrieNode() {
   return { c: Object.create(null), v: null };
@@ -375,7 +395,7 @@ function maskExceptions(text, exceptionEntries) {
           return match.replace(/새끼$/, ' 새끼');
         }
       }
-      return ' ';
+      return ' '.repeat(match.length);
     });
   }
   return masked;
@@ -388,28 +408,56 @@ function isTokenMatchValid(item, startIdx, endIdx, wordText) {
   if (!item.strict && item.compact.length >= 3) {
     return true;
   }
-  if (startIdx !== 0) return false;
+  if (startIdx !== 0) {
+    const prefix = wordText.slice(0, startIdx);
+    if (!SAFE_PREFIX_BEFORE_STRICT.has(prefix)) return false;
+  }
   const rest = wordText.slice(endIdx);
   if (!rest) return true;
   return VALID_SUFFIX_ONE_RE.test(rest) || VALID_SUFFIX_TWO_RE.test(rest);
 }
 
+function collectRegexSpans(text, regex, groupIdx = 0) {
+  const spans = [];
+  regex.lastIndex = 0;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    const target = groupIdx > 0 && m[groupIdx] ? m[groupIdx] : m[0];
+    const offset = groupIdx > 0 && m[groupIdx] ? m.index + m[0].indexOf(target) : m.index;
+    spans.push({ start: offset, end: offset + target.length, matchedText: target });
+    if (m[0].length === 0) regex.lastIndex++;
+  }
+  return spans;
+}
+
 function evaluateText(rawText, index, enabledCategories) {
   const rawStr = String(rawText || '');
   if (!rawStr.trim()) {
-    return { score: 0, categories: [], hits: [] };
+    return { score: 0, categories: [], hits: [], spans: [] };
   }
 
   const urlStripped = rawStr.includes('http') || rawStr.includes('www.')
-    ? rawStr.replace(/https?:\/\/\S+|www\.\S+/gi, ' ')
+    ? rawStr.replace(/https?:\/\/\S+|www\.\S+/gi, (m) => ' '.repeat(m.length))
     : rawStr;
   const safeText = maskExceptions(urlStripped, index.exceptionEntries || []);
   const views = createTextViews(safeText, true);
   const hits = [];
+  const spans = [];
   const seen = new Set();
 
-  const recordHit = (category, root, matchedBy, multiplier) => {
+  const addSpan = (start, end, category, root) => {
+    if (typeof start === 'number' && typeof end === 'number' && end > start) {
+      spans.push({ start, end, category, root });
+    }
+  };
+
+  const recordHit = (category, root, matchedBy, multiplier, spanList = null) => {
     if (!enabledCategories.has(category)) return;
+    if (Array.isArray(spanList)) {
+      for (let i = 0; i < spanList.length; i++) {
+        addSpan(spanList[i].start, spanList[i].end, category, root);
+      }
+    }
     const key = `${category}:${root}`;
     if (seen.has(key)) return;
     seen.add(key);
@@ -423,102 +471,130 @@ function evaluateText(rawText, index, enabledCategories) {
     });
   };
 
-  if (rawStr.includes('ㅗ') && (MIDDLE_FINGER_PATTERN.test(rawStr) || MIDDLE_FINGER_PATTERN.test(safeText))) {
-    recordHit('profanity', '뻐큐(기호)', 'bypass', 1.0);
+  if (rawStr.includes('ㅗ')) {
+    const mfSpans = collectRegexSpans(safeText, MIDDLE_FINGER_PATTERN, 1);
+    if (mfSpans.length > 0) {
+      recordHit('profanity', '뻐큐', 'bypass', 1.0, mfSpans);
+    }
   }
 
   const trimmedRaw = rawStr.trim();
   const revHit = STANDALONE_REVERSED_WORDS.get(trimmedRaw);
   if (revHit) {
-    recordHit(revHit.category, revHit.root, 'reversed', 0.95);
+    const idx = rawStr.indexOf(trimmedRaw);
+    recordHit(revHit.category, revHit.root, 'reversed', 0.95, [{ start: idx, end: idx + trimmedRaw.length }]);
   }
 
-  if (/dumb\s*ass/i.test(rawStr)) {
-    recordHit('english', 'dumbass', 'bypass', 1.0);
+  const dumbSpans = collectRegexSpans(rawStr, /dumb\s*ass/gi);
+  if (dumbSpans.length > 0) {
+    recordHit('english', 'dumbass', 'bypass', 1.0, dumbSpans);
   }
 
-  if (/b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/i.test(rawStr)) {
-    recordHit('english', 'bitch', 'bypass', 1.0);
+  const bitchBypassSpans = collectRegexSpans(rawStr, /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi);
+  if (bitchBypassSpans.length > 0) {
+    recordHit('english', 'bitch', 'bypass', 1.0, bitchBypassSpans);
   }
 
   for (let i = 0; i < ALWAYS_DETECT_SUBSTRINGS.length; i++) {
     const sub = ALWAYS_DETECT_SUBSTRINGS[i];
-    if (sub.pattern.test(safeText)) {
-      recordHit(sub.category, sub.root, 'pattern', 0.95);
+    const found = collectRegexSpans(safeText, sub.pattern);
+    if (found.length > 0) {
+      recordHit(sub.category, sub.root, 'pattern', 0.95, found);
     }
   }
 
   for (let i = 0; i < DIRECT_BYPASS_PATTERNS.length; i++) {
     const bp = DIRECT_BYPASS_PATTERNS[i];
-    if (bp.pattern.test(safeText)) {
-      recordHit(bp.category, bp.root, 'bypass', 1.0);
+    const found = collectRegexSpans(safeText, bp.pattern);
+    if (found.length > 0) {
+      recordHit(bp.category, bp.root, 'bypass', 1.0, found);
     }
   }
 
   for (let i = 0; i < SPACED_BYPASS_ROOTS.length; i++) {
     const sp = SPACED_BYPASS_ROOTS[i];
-    if (sp.pattern.test(safeText)) {
-      recordHit(sp.category, sp.root, 'spaced', 0.95);
+    const found = collectRegexSpans(safeText, sp.pattern, 1);
+    if (found.length > 0) {
+      recordHit(sp.category, sp.root, 'spaced', 0.95, found);
     }
   }
 
   for (let i = 0; i < views.emojiHits.length; i++) {
     const emojiHit = views.emojiHits[i];
-    recordHit(emojiHit.category, emojiHit.root, 'emoji', 1.0);
+    recordHit(emojiHit.category, emojiHit.root, 'emoji', 1.0, [{ start: emojiHit.start, end: emojiHit.end }]);
   }
 
   for (let i = 0; i < views.qwertyDirectHits.length; i++) {
     const qwHit = views.qwertyDirectHits[i];
-    recordHit(qwHit.category, qwHit.root, 'qwerty', 0.95);
+    recordHit(qwHit.category, qwHit.root, 'qwerty', 0.95, [{ start: qwHit.start, end: qwHit.end }]);
   }
 
   for (let i = 0; i < CONTEXTUAL_RULES.length; i++) {
     const rule = CONTEXTUAL_RULES[i];
-    if (rule.pattern.test(safeText) || rule.pattern.test(urlStripped)) {
-      recordHit(rule.category, rule.root, 'context', 1.0);
+    const found = collectRegexSpans(safeText, rule.pattern);
+    if (found.length > 0) {
+      recordHit(rule.category, rule.root, 'context', 1.0, found);
     }
   }
+
+  const findWordSpansInSafeText = (targetWord, subStart, subEnd) => {
+    const found = [];
+    if (!targetWord) return found;
+    let pos = 0;
+    while ((pos = safeText.toLowerCase().indexOf(targetWord, pos)) !== -1) {
+      found.push({ start: pos + subStart, end: pos + subEnd });
+      pos += targetWord.length;
+    }
+    return found;
+  };
 
   for (let i = 0; i < views.krWordViews.length; i++) {
     const wv = views.krWordViews[i];
     searchTrie(index.koreanExactTrie, wv.raw, (item, startIdx, endIdx) => {
       if (!isTokenMatchValid(item, startIdx, endIdx, wv.raw)) return;
-      recordHit(item.category, item.root, 'exact', 1.0);
+      const wordSpans = findWordSpansInSafeText(wv.raw, startIdx, endIdx);
+      recordHit(item.category, item.root, 'exact', 1.0, wordSpans);
     });
 
     if (wv.clean !== wv.raw) {
       searchTrie(index.koreanExactTrie, wv.clean, (item, startIdx, endIdx) => {
         if (!isTokenMatchValid(item, startIdx, endIdx, wv.clean)) return;
-        recordHit(item.category, item.root, 'exact', 1.0);
+        const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+        recordHit(item.category, item.root, 'exact', 1.0, wordSpans);
       });
     }
 
     if (wv.jamo.length >= 4) {
       searchTrie(index.koreanJamoTrie, wv.jamo, (item) => {
-        recordHit(item.category, item.root, 'jamo', 0.95);
+        const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+        recordHit(item.category, item.root, 'jamo', 0.95, wordSpans);
       }, true);
 
       if (wv.phoneticJamo.length >= 6) {
         searchTrie(index.koreanPhoneticTrie, wv.phoneticJamo, (item) => {
-          recordHit(item.category, item.root, 'phonetic', 0.9);
+          const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+          recordHit(item.category, item.root, 'phonetic', 0.9, wordSpans);
         }, true);
       }
 
       if (wv.stretchedJamo !== wv.jamo) {
         searchTrie(index.koreanJamoTrie, wv.stretchedJamo, (item) => {
-          recordHit(item.category, item.root, 'jamo', 0.95);
+          const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+          recordHit(item.category, item.root, 'jamo', 0.95, wordSpans);
         }, true);
         if (wv.stretchedPhoneticJamo.length >= 6) {
           searchTrie(index.koreanPhoneticTrie, wv.stretchedPhoneticJamo, (item) => {
-            recordHit(item.category, item.root, 'phonetic', 0.9);
+            const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+            recordHit(item.category, item.root, 'phonetic', 0.9, wordSpans);
           }, true);
         }
       }
     }
 
     if (wv.consonants) {
-      searchTrie(index.koreanChosungTrie, wv.consonants, (item) => {
-        recordHit(item.category, item.root, 'chosung', 0.88);
+      searchTrie(index.koreanChosungTrie, wv.consonants, (item, sIdx, eIdx) => {
+        const wordSpans = findWordSpansInSafeText(wv.raw, sIdx, eIdx);
+        recordHit(item.category, item.root, 'chosung', 0.88, wordSpans);
       });
     }
   }
@@ -526,31 +602,37 @@ function evaluateText(rawText, index, enabledCategories) {
   if (views.krNoDigits.length >= 3) {
     searchTrie(index.koreanExactTrie, views.krNoDigits, (item) => {
       if (!item.strict && item.compact.length >= 3) {
-        recordHit(item.category, item.root, 'exact', 1.0);
+        const compactSpans = findWordSpansInSafeText(item.compact, 0, item.compact.length);
+        recordHit(item.category, item.root, 'exact', 1.0, compactSpans);
       }
     }, false);
   }
 
   if (views.intlCompact) {
     searchTrie(index.cjkExactTrie, views.intlCompact, (item) => {
-      recordHit(item.category, item.root, 'exact', 1.0);
+      const cjkSpans = findWordSpansInSafeText(item.root, 0, item.root.length);
+      recordHit(item.category, item.root, 'exact', 1.0, cjkSpans);
     }, false);
 
     searchTrie(index.intlPhraseTrie, views.intlCompact, (item) => {
-      recordHit(item.category, item.root, 'phrase', 0.95);
+      const pSpans = findWordSpansInSafeText(item.root, 0, item.root.length);
+      recordHit(item.category, item.root, 'phrase', 0.95, pSpans);
     }, false);
 
     if (views.intlFoldedCompact !== views.intlCompact) {
       searchTrie(index.intlPhraseTrie, views.intlFoldedCompact, (item) => {
-        recordHit(item.category, item.root, 'phrase', 0.95);
+        const pSpans = findWordSpansInSafeText(item.root, 0, item.root.length);
+        recordHit(item.category, item.root, 'phrase', 0.95, pSpans);
       }, false);
     }
   }
 
   for (let i = 0; i < views.intlTokens.length; i++) {
-    const matched = index.intlWordSet.get(views.intlTokens[i]);
+    const tok = views.intlTokens[i];
+    const matched = index.intlWordSet.get(tok);
     if (matched) {
-      recordHit(matched.category, matched.root, 'word', 1.0);
+      const tSpans = findWordSpansInSafeText(tok, 0, tok.length);
+      recordHit(matched.category, matched.root, 'word', 1.0, tSpans);
     }
   }
 
@@ -559,11 +641,13 @@ function evaluateText(rawText, index, enabledCategories) {
       const token = views.enTokens[i];
       const matched = index.englishSet.get(token);
       if (matched) {
-        recordHit('english', matched.root, 'word', 1.0);
+        const eSpans = findWordSpansInSafeText(token, 0, token.length);
+        recordHit('english', matched.root, 'word', 1.0, eSpans);
       }
       if (token.length >= 4) {
-        searchTrie(index.englishSubstringTrie, token, (item) => {
-          recordHit('english', item.root, 'embedded', 0.9);
+        searchTrie(index.englishSubstringTrie, token, (item, sIdx, eIdx) => {
+          const eSpans = findWordSpansInSafeText(token, sIdx, eIdx);
+          recordHit('english', item.root, 'embedded', 0.9, eSpans);
         }, false);
       }
     }
@@ -580,11 +664,69 @@ function evaluateText(rawText, index, enabledCategories) {
   return {
     score: maxScore,
     categories,
-    hits
+    hits,
+    spans
   };
+}
+
+function mergeSpans(spans) {
+  if (!spans || spans.length === 0) return [];
+  const sorted = [...spans].sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged = [{ ...sorted[0] }];
+  for (let i = 1; i < sorted.length; i++) {
+    const cur = sorted[i];
+    const last = merged[merged.length - 1];
+    if (cur.start <= last.end) {
+      if (cur.end > last.end) {
+        last.end = cur.end;
+      }
+    } else {
+      merged.push({ ...cur });
+    }
+  }
+  return merged;
+}
+
+function sanitizeText(rawText, spans, options = {}) {
+  const str = String(rawText || '');
+  const merged = mergeSpans(spans);
+  if (merged.length === 0) return str;
+
+  const mode = options.mode || 'mask';
+  const maskChar = typeof options.maskChar === 'string' && options.maskChar.length > 0 ? options.maskChar[0] : '*';
+  const placeholder = typeof options.placeholder === 'string' ? options.placeholder : null;
+  const categoryPlaceholders = options.categoryPlaceholders || CATEGORY_REPLACEMENTS;
+  const customReplacer = typeof options.replacer === 'function' ? options.replacer : null;
+
+  let out = '';
+  let cursor = 0;
+
+  for (let i = 0; i < merged.length; i++) {
+    const sp = merged[i];
+    out += str.slice(cursor, sp.start);
+    const segment = str.slice(sp.start, sp.end);
+
+    if (customReplacer) {
+      out += customReplacer({ text: segment, category: sp.category, root: sp.root });
+    } else if (mode === 'remove') {
+      // Delete
+    } else if (mode === 'replace') {
+      out += placeholder !== null ? placeholder : (categoryPlaceholders[sp.category] || '[순화어]');
+    } else {
+      const len = [...segment].length;
+      out += maskChar.repeat(Math.max(1, len));
+    }
+
+    cursor = sp.end;
+  }
+
+  out += str.slice(cursor);
+  return mode === 'remove' ? out.replace(/\s{2,}/g, ' ').trim() : out;
 }
 
 module.exports = {
   buildIndex,
-  evaluateText
+  evaluateText,
+  sanitizeText,
+  CATEGORY_REPLACEMENTS
 };

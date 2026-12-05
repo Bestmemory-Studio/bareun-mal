@@ -56,30 +56,21 @@ const QWERTY_TO_KR = {
 };
 
 const QWERTY_DIRECT_PROFANITY = new Map([
-  ['tlqkf', { category: 'profanity', root: '시발(한영타)' }],
-  ['qudtls', { category: 'profanity', root: '병신(한영타)' }],
-  ['wlfkf', { category: 'profanity', root: '지랄(한영타)' }],
-  ['torl', { category: 'profanity', root: '새끼(한영타)' }],
-  ['emdtls', { category: 'profanity', root: '등신(한영타)' }],
-  ['aksgka', { category: 'hate', root: '한남(한영타)' }],
-  ['zmfk', { category: 'sexual', root: '클리(한영타)' }],
-  ['qhwl', { category: 'sexual', root: '보지(한영타)' }],
-  ['wkwl', { category: 'sexual', root: '자지(한영타)' }],
-  ['whssk', { category: 'profanity', root: '존나(한영타)' }],
-  ['tqtq', { category: 'profanity', root: 'ㅅㅂ(한영타)' }],
-  ['qtqt', { category: 'profanity', root: 'ㅂㅅ(한영타)' }],
-  ['wf', { category: 'profanity', root: 'ㅈㄹ(한영타)' }],
-  ['tr', { category: 'profanity', root: 'ㅅㄲ(한영타)' }]
+  ['tlqkf', { category: 'profanity', root: '시발' }],
+  ['qudtls', { category: 'profanity', root: '병신' }],
+  ['wlfkf', { category: 'profanity', root: '지랄' }],
+  ['torl', { category: 'profanity', root: '새끼' }],
+  ['emdtls', { category: 'profanity', root: '등신' }],
+  ['aksgka', { category: 'hate', root: '한남' }],
+  ['zmfk', { category: 'sexual', root: '클리' }],
+  ['qhwl', { category: 'sexual', root: '보지' }],
+  ['wkwl', { category: 'sexual', root: '자지' }],
+  ['whssk', { category: 'profanity', root: '존나' }],
+  ['tqtq', { category: 'profanity', root: 'ㅅㅂ' }],
+  ['qtqt', { category: 'profanity', root: 'ㅂㅅ' }],
+  ['wf', { category: 'profanity', root: 'ㅈㄹ' }],
+  ['tr', { category: 'profanity', root: 'ㅅㄲ' }]
 ]);
-
-const EMOJI_AND_SYMBOL_SEEDS = [
-  { pattern: /🖕|凸/, category: 'profanity', root: '뻐큐(이모지/기호)' },
-  { pattern: /👉\s*👌|👉\s*🕳️?/, category: 'sexual', root: '섹스(이모지)' },
-  { pattern: /🍆/, category: 'sexual', root: '자지(이모지)' },
-  { pattern: /🍑/, category: 'sexual', root: '보지(이모지)' },
-  { pattern: /💦/, category: 'sexual', root: '정액(이모지)' },
-  { pattern: /卐|卍/, category: 'hate', root: '나치(심볼)' }
-];
 
 const MULTI_CHAR_REPLACEMENTS = [
   [/_\s*[ㅣ|1!Il/\\]\s*_/g, '뻐큐'],
@@ -160,11 +151,23 @@ function stripInvisibleAndMarks(str) {
     .replace(/[\u0300-\u036F]/g, '');
 }
 
+const EMOJI_AND_SYMBOL_SEEDS = [
+  { pattern: /🖕|凸|:middle_finger(?=_tone\d)?:|:fu:/gi, category: 'profanity', root: '뻐큐' },
+  { pattern: /👉\s*👌|👉\s*🕳️?|:ok_hand:\s*:point_right:|:point_right:\s*:ok_hand:/gi, category: 'sexual', root: '섹스' },
+  { pattern: /🍆|:eggplant:/gi, category: 'sexual', root: '자지' },
+  { pattern: /🍑|:peach:/gi, category: 'sexual', root: '보지' },
+  { pattern: /💦|:sweat_drops:/gi, category: 'sexual', root: '정액' },
+  { pattern: /卐|卍/g, category: 'hate', root: '나치' },
+  { pattern: /<a?:[a-zA-Z0-9_]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|sibal|byungsin)[a-zA-Z0-9_]*:\d+>/gi, category: 'profanity', root: '커스텀이모지' },
+  { pattern: /:[a-zA-Z0-9_+-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|middle_finger)[a-zA-Z0-9_+-]*:/gi, category: 'profanity', root: '이모지코드' },
+  { pattern: /(?:https?:\/\/\S+\/|\/)?[a-zA-Z0-9_.-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|middle[_-]?finger|sibal|sex|porn)[a-zA-Z0-9_.-]*\.(?:png|jpe?g|gif|webp|mp4|mov)(?:\?\S*)?/gi, category: 'profanity', root: '첨부파일/이미지' }
+];
+
 function stripEmojiCodes(str) {
   if (!str.includes(':')) return str;
   return str
-    .replace(/<a?:[a-zA-Z0-9_]+:\d+>/g, '')
-    .replace(/:[a-zA-Z0-9_+-]{1,32}:/g, '');
+    .replace(/<a?:[a-zA-Z0-9_]+:\d+>/g, (m) => ' '.repeat(m.length))
+    .replace(/:[a-zA-Z0-9_+-]{1,32}:/g, (m) => ' '.repeat(m.length));
 }
 
 function mapMathAndEnclosedCodePoint(cp) {
@@ -229,12 +232,18 @@ function normalizeCompatJamoAndWidth(str) {
 }
 
 function extractEmojiHits(str) {
-  if (ASCII_FAST_REGEX.test(str)) return [];
   const found = [];
   for (let i = 0; i < EMOJI_AND_SYMBOL_SEEDS.length; i++) {
     const item = EMOJI_AND_SYMBOL_SEEDS[i];
-    if (item.pattern.test(str)) {
-      found.push({ category: item.category, root: item.root });
+    item.pattern.lastIndex = 0;
+    let m;
+    while ((m = item.pattern.exec(str)) !== null) {
+      found.push({
+        category: item.category,
+        root: item.root,
+        start: m.index,
+        end: m.index + m[0].length
+      });
     }
   }
   return found;
@@ -404,6 +413,16 @@ function mergeSeparatedSingleTokens(tokens, isTargetToken) {
   return merged;
 }
 
+function extractTokenSpans(text, regex) {
+  const spans = [];
+  regex.lastIndex = 0;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    spans.push({ token: m[0], start: m.index, end: m.index + m[0].length });
+  }
+  return spans;
+}
+
 function createTextViews(rawText, preStrippedUrls = false) {
   const rawStr = String(rawText || '');
   const emojiHits = extractEmojiHits(rawStr);
@@ -411,11 +430,13 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const stripped = stripInvisibleAndMarks(emojiCodeStripped);
   const normalized = normalizeCompatJamoAndWidth(stripped);
   const collapsed = normalized.replace(/([^\s])\1{2,}/g, '$1$1');
-  const withoutUrls = preStrippedUrls ? collapsed : collapsed.replace(/https?:\/\/\S+|www\.\S+/gi, ' ');
+  const withoutUrls = preStrippedUrls
+    ? collapsed
+    : collapsed.replace(/https?:\/\/\S+|www\.\S+/gi, (m) => ' '.repeat(m.length));
   const multiMapped = applyMultiCharRules(withoutUrls);
 
   const withoutTimeExpressions = /\d/.test(multiMapped)
-    ? multiMapped.replace(/(^|[^가-힣0-9])\d{1,2}\s*시(?=\s+(?:출발|발송|발표|시작|종료|도착|예정|부터|까지|\d{1,2}분)|$)/g, '$1 ')
+    ? multiMapped.replace(/(^|[^가-힣0-9])\d{1,2}\s*시(?=\s+(?:출발|발송|발표|시작|종료|도착|예정|부터|까지|\d{1,2}분)|$)/g, (m, p1) => p1 + ' '.repeat(m.length - p1.length))
     : multiMapped;
 
   const mixedConverted = convertMixedHangulQwerty(withoutTimeExpressions);
@@ -458,14 +479,15 @@ function createTextViews(rawText, preStrippedUrls = false) {
   let enCompact = '';
 
   if (hasLatin) {
-    const qwertyTokens = lookalikeNormalized
-      .replace(/[^a-zA-Z\s]/g, ' ')
-      .split(/\s+/)
-      .filter((tok) => tok.length >= 2);
+    const qwertySpans = extractTokenSpans(lookalikeNormalized, /[a-zA-Z]{2,}/g);
+    const qwertyTokens = qwertySpans.map((s) => s.token);
 
-    for (let i = 0; i < qwertyTokens.length; i++) {
-      const hit = QWERTY_DIRECT_PROFANITY.get(qwertyTokens[i].toLowerCase());
-      if (hit) qwertyDirectHits.push(hit);
+    for (let i = 0; i < qwertySpans.length; i++) {
+      const sp = qwertySpans[i];
+      const hit = QWERTY_DIRECT_PROFANITY.get(sp.token.toLowerCase());
+      if (hit) {
+        qwertyDirectHits.push({ ...hit, start: sp.start, end: sp.end });
+      }
     }
 
     const qwertyRaw = qwertyTokens.map(qwertyToJamo).join('');
@@ -483,7 +505,8 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const baseEnTokens = enLower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
     const leetEnTokens = enLeet.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
     const mergedSingleEn = mergeSeparatedSingleTokens(leetEnTokens, (t) => /^[a-z]$/.test(t));
-    const singleCharCollapsedEn = enLeet.replace(/(?:^|\s)[a-z](?:\s+[a-z])+(?=\s|$)/g, (m) => ' ' + m.replace(/\s+/g, '') + ' ')
+    const singleCharCollapsedEn = enLeet
+      .replace(/(?:^|\s)[a-z](?:\s+[a-z])+(?=\s|$)/g, (m) => ' ' + m.replace(/\s+/g, '') + ' ')
       .replace(/[^a-z\s]/g, ' ')
       .split(/\s+/)
       .filter(Boolean);
@@ -521,6 +544,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
 
   return {
     raw: rawText,
+    safeText: rawStr,
     emojiHits,
     qwertyDirectHits,
     krWords,
