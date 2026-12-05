@@ -93,7 +93,7 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'english', root: 'dumbass', pattern: /dumb\s*ass/gi },
   { category: 'english', root: 'bitch', pattern: /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi },
   { category: 'english', root: 'asshole', pattern: /a\s*[$s5§]\s*[$s5§]\s*h\s*o\s*l\s*e/gi },
-  { category: 'profanity', root: '18놈', pattern: /(?:18|①⑧|10|⑩)\s*(?:놈|새끼|새키|팔|년|련)/g },
+  { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
   { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?발|시(?:ㅂ|1)(?:$|[^가-힣]))/g },
   { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}신|병(?:ㅅ|1)(?:$|[^가-힣]))/g },
   { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄)|ㅈ[^가-힣\s]{0,2}랄)/gi },
@@ -134,6 +134,7 @@ const CONTEXTUAL_RULES = [
   {
     category: 'profanity',
     root: '패드립',
+    weight: 0.65,
     pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/g
   },
   {
@@ -144,11 +145,13 @@ const CONTEXTUAL_RULES = [
   {
     category: 'sexual',
     root: '성희롱',
+    weight: 0.65,
     pattern: /(가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
+    weight: 0.65,
     pattern: /(나랑|같이|오늘밤|모텔|침대).{0,10}(자자|할래|하자|먹자|따먹|박자|갈래)/g
   },
   {
@@ -172,6 +175,7 @@ const EXTRA_SAFE_EXCEPTIONS = [
   '시발점', '시발역', '병신년', '8등신', '등신대', '등신불', '출발기차', '지랄탄',
   '새끼개', '새끼손가락', '새끼발가락', '새끼고양이', '새끼강아지', '새끼호랑이',
   '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
+  '발기인', '시바견', '시바이누', '보지도않', '일찍 자지',
   '오랄비', '오랄테스트', '호모사피엔스', '운지버섯', '에라이'
 ];
 
@@ -244,7 +248,7 @@ function prepareExceptions(exceptions) {
     const chars = [...clean];
     const pattern = chars
       .map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('[\\s0-9()\\[\\]{}._-]*');
+      .join(/^(?:시발|병신|지랄|등신|시바|발기)/.test(clean) ? '[0-9()\\[\\]{}._-]*' : '[\\s0-9()\\[\\]{}._-]*');
     return {
       clean,
       regex: new RegExp(pattern, 'gi')
@@ -376,6 +380,22 @@ function maskExceptions(text, exceptionEntries) {
           return match;
         }
       }
+      if (/^새끼/.test(entry.clean) && /개\s*$/.test(fullStr.slice(0, offset))) {
+        return match;
+      }
+      if (entry.clean === '시바견') {
+        // only the dog: end of word or a particle, never "시바견같은"
+        const after = fullStr.slice(offset + match.length);
+        if (!/^(?:$|[^가-힣]|이(?!새)|은|는|을|를|도|의|들|랑|한테|처럼|보다|만|인)/.test(after) || /^\s*같/.test(after)) {
+          return match;
+        }
+      }
+      if (entry.clean === '일찍자지') {
+        const after = fullStr.slice(offset + match.length);
+        if (!/^(?:$|[.,!?~ㅋㅎㅠ]|\s*$|\s*그|\s*[.,!?])/.test(after)) {
+          return match;
+        }
+      }
       if (entry.clean === '시발점') {
         const before = fullStr.slice(Math.max(0, offset - 6), offset);
         const after = fullStr.slice(offset + match.length);
@@ -437,7 +457,7 @@ function evaluateText(rawText, index, enabledCategories) {
   }
 
   const urlStripped = rawStr.includes('http') || rawStr.includes('www.')
-    ? rawStr.replace(/https?:\/\/\S+|www\.\S+/gi, (m) => ' '.repeat(m.length))
+    ? rawStr.replace(/(?:https?:\/\/|www\.)[!-~]+/gi, (m) => ' '.repeat(m.length))
     : rawStr;
   const safeText = maskExceptions(urlStripped, index.exceptionEntries || []);
   const views = createTextViews(safeText, true);
@@ -533,7 +553,7 @@ function evaluateText(rawText, index, enabledCategories) {
     const rule = CONTEXTUAL_RULES[i];
     const found = collectRegexSpans(safeText, rule.pattern);
     if (found.length > 0) {
-      recordHit(rule.category, rule.root, 'context', 1.0, found);
+      recordHit(rule.category, rule.root, 'context', rule.weight || 1.0, found);
     }
   }
 

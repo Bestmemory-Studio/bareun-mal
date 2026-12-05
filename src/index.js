@@ -13,6 +13,8 @@ const PRESET_CATEGORIES = {
   'ko-only': ['profanity', 'slang', 'sexual', 'hate']
 };
 
+const FILLER_RE = /(?<=[가-힣])(?:[ㅋㅎㅠㅜㅡㅣ|]+|[a-z]+)(?=[가-힣])/gi;
+
 class bareunMal {
   constructor(options = {}) {
     this.threshold = typeof options.threshold === 'number' ? options.threshold : 0.7;
@@ -75,8 +77,19 @@ class bareunMal {
     this._rebuildIndex();
   }
 
+  _evaluate(text) {
+    const first = evaluateText(text, this.index, this.enabledCategories);
+    if (first.score >= this.threshold) return first;
+    const source = String(text || '');
+    const stripped = source.replace(FILLER_RE, '');
+    if (stripped === source) return first;
+    const second = evaluateText(stripped, this.index, this.enabledCategories);
+    // positions in `second` refer to the stripped text, so they are dropped
+    return second.score >= this.threshold ? { ...second, spans: [] } : first;
+  }
+
   checkSync(text) {
-    const evalResult = evaluateText(text, this.index, this.enabledCategories);
+    const evalResult = this._evaluate(text);
     const isProfane = evalResult.score >= this.threshold;
     let action = 'allow';
     if (evalResult.score >= this.threshold) {
@@ -99,9 +112,14 @@ class bareunMal {
   }
 
   cleanSync(text, options = {}) {
-    const evalResult = evaluateText(text, this.index, this.enabledCategories);
+    const evalResult = this._evaluate(text);
     const isProfane = evalResult.score >= this.threshold;
-    const cleaned = isProfane ? sanitizeText(text, evalResult.spans, options) : String(text || '');
+    const source = String(text || '');
+    let cleaned = isProfane ? sanitizeText(text, evalResult.spans, options) : source;
+    if (isProfane && cleaned === source) {
+      const whole = [{ start: 0, end: source.length, category: evalResult.categories[0] }];
+      cleaned = sanitizeText(source, whole, options);
+    }
 
     return {
       original: String(text || ''),

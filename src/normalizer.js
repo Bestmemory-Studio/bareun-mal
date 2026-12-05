@@ -73,6 +73,8 @@ const QWERTY_DIRECT_PROFANITY = new Map([
 ]);
 
 const MULTI_CHAR_REPLACEMENTS = [
+  [/([ㄱ-ㅎ])H(?![a-zA-Z])/g, '$1ㅐ'],
+  [/([ㄲㄸㅃㅆㅉ])[\\|](?![\\|])/g, '$1ㅣ'],
   [/_\s*[ㅣ|1!Il/\\]\s*_/g, '뻐큐'],
   [/[\/／][\\＼]/g, '시'],
   [/[\^＾]{2}\s*[ㅣ|1!Il｜¦]/g, '씨'],
@@ -432,7 +434,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const collapsed = normalized.replace(/([^\s])\1{2,}/g, '$1$1');
   const withoutUrls = preStrippedUrls
     ? collapsed
-    : collapsed.replace(/https?:\/\/\S+|www\.\S+/gi, (m) => ' '.repeat(m.length));
+    : collapsed.replace(/(?:https?:\/\/|www\.)[!-~]+/gi, (m) => ' '.repeat(m.length));
   const multiMapped = applyMultiCharRules(withoutUrls);
 
   const withoutTimeExpressions = /\d/.test(multiMapped)
@@ -503,6 +505,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const enLeet = applyCharMap(enLower, EN_LEET_MAP);
 
     const baseEnTokens = enLower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+    const unsplitEnTokens = lookalikeNormalized.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
     const leetEnTokens = enLeet.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
     const mergedSingleEn = mergeSeparatedSingleTokens(leetEnTokens, (t) => /^[a-z]$/.test(t));
     const singleCharCollapsedEn = enLeet
@@ -522,6 +525,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
     enTokens = [
       ...new Set([
         ...baseEnTokens,
+        ...unsplitEnTokens,
         ...leetEnTokens,
         ...mergedSingleEn,
         ...singleCharCollapsedEn,
