@@ -2,7 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { buildIndex, evaluateText } = require('./engine');
 
-const DEFAULT_CATEGORIES = ['profanity', 'slang', 'sexual', 'hate', 'english'];
+const DEFAULT_CATEGORIES = [
+  'profanity', 'slang', 'sexual', 'hate', 'english',
+  'japanese', 'chinese', 'russian', 'spanish', 'french', 'german', 'portuguese'
+];
 
 class bareunMal {
   constructor(options = {}) {
@@ -18,7 +21,14 @@ class bareunMal {
       slang: [...(loaded.dictionary.slang || [])],
       sexual: [...(loaded.dictionary.sexual || [])],
       hate: [...(loaded.dictionary.hate || [])],
-      english: [...(loaded.dictionary.english || [])]
+      english: [...(loaded.dictionary.english || [])],
+      japanese: [...(loaded.dictionary.japanese || [])],
+      chinese: [...(loaded.dictionary.chinese || [])],
+      russian: [...(loaded.dictionary.russian || [])],
+      spanish: [...(loaded.dictionary.spanish || [])],
+      french: [...(loaded.dictionary.french || [])],
+      german: [...(loaded.dictionary.german || [])],
+      portuguese: [...(loaded.dictionary.portuguese || [])]
     };
 
     this.exceptions = new Set(loaded.exceptions || []);

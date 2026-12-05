@@ -26,17 +26,18 @@ const VOWEL_SHIFTS = {
   'ㅗ': ['ㅛ', 'ㅜ'],
   'ㅜ': ['ㅠ', 'ㅗ'],
   'ㅡ': ['ㅜ', 'ㅣ'],
-  'ㅣ': ['ㅢ', 'ㅟ']
+  'ㅣ': ['ㅢ', 'ㅟ', 'ㅚ', 'ㅐ']
 };
 
 const KR_PREFIXES = [
-  '', '개', '게', '씹', '개씹', '왕', '핵', '존나', '졸라', '개존나', '쫄라', '조낸', '존내',
-  '니미', '느그', '미친', '돌은', '병신'
+  '개', '게', '씹', '개씹', '왕', '핵', '존나', '졸라', '개존나', '쫄라', '조낸', '존내',
+  '니미', '느그', '미친', '돌은', '병신', '게이', '레즈', '폭'
 ];
 
 const KR_SUFFIXES = [
-  '', '놈', '년', '련', '뇬', '새끼', '쉐리', '색끼', '자식', '충', '질', '같', '같은',
-  '같은놈', '같은년', '짓', '거리', '티비', 'tv', '야', '아', '들', '놈들', '년들', '롬', '럼', '빨아'
+  '놈', '년', '련', '뇬', '새끼', '쉐리', '색끼', '자식', '충', '질', '같', '같은',
+  '같은놈', '같은년', '짓', '거리', '티비', 'tv', '야', '아', '들', '놈들', '년들', '롬', '럼', '빨아',
+  '스럽', '스러운', '스럽다'
 ];
 
 const EN_TO_KR_TRANSLITERATIONS = [
@@ -58,18 +59,20 @@ const SEEDS = {
   profanity: {
     roots: [
       '시발', '씨발', '시팔', '씨팔', '십팔', '슈발', '시벌', '씨벌', '시바', '씨바', '시방', '싯팔', '씹할', '쓋발', '싀발', '싀팔', '씌팔', '쉬팔', '슈팔', '시봘', '씨봘',
-      '시부랄', '씨부랄', '쉬발', '쒸발', '씨불', '씌발', '야발', '씨파', '시파', '씨랼', '씨바알',
-      '병신', '븅신', '빙신', '비응신', '뷰웅신', '병딱', '등신', '따까리', '빌어먹을', '염병', '엠병', '옘병', '뼝신', '븽신',
-      '새끼', '쌔끼', '썌끼', '세끼', '쉐끼', '색끼', '십새', '씹새', '땍끼', '쉐꺄', '색희', '새키', '십새끼', '씹새끼', '샊이', '썎이', '색기', '샊기', '썎기', '쒻', '싓', '싯',
-      '지랄', '찌랄', '지럴', '지롤', '쥐랄', '이지랄', '지랄맞', '지랄하', '짓랄', '짇랄',
+      '시부랄', '씨부랄', '쉬발', '쒸발', '씨불', '씌발', '야발', '씨파', '시파', '씨랼', '씨바알', '씨댕',
+      '병신', '븅신', '빙신', '비응신', '뷰웅신', '병딱', '븅딱', '등신', '따까리', '빌어먹을', '염병', '엠병', '옘병', '뼝신', '븽신',
+      '새끼', '쌔끼', '썌끼', '세끼', '쉐끼', '색끼', '십새', '씹새', '땍끼', '쉐꺄', '색희', '새키', '십새끼', '씹새끼', '샊이', '썎이', '색기', '샊기', '썎기', '쒻', '싓', '싯', '썌쾨',
+      '지랄', '찌랄', '지럴', '지롤', '쥐랄', '이지랄', '지랄맞', '지랄하', '짓랄', '짇랄', '제기랄', '육시랄', '육갑떨', '육갑하',
       '좆', '좃', '졷', '죶', '존나', '졸라', '존니', '조까', '좆까', '좃까', '졳까', '죶까', '좆같', '좃같', '조까튼', '좆가튼', '좆밥', '좃밥',
+      '좆만이', '좆물', '좆대가리', '좆심', '좆집', '좆빨러',
       '썅', '씨앙', '씨양', '썅년', '썅놈', '개쌍',
       '뻐큐', '뻑유', '뻐킹', '퍼큐', '퍽유', '빠큐', '뻑킹',
       '호로', '후레', '잡놈', '잡년', '쌍놈', '쌍년', '개새', '개색', '개자식', '개놈', '개년', '개씹',
-      '느금마', '느근마', '느그엄마', '느그애미', '느그애비', '니애미', '니애비', '니미럴', '니미씹', '니미',
+      '느금마', '느근마', '느그엄마', '느그애미', '느그애비', '니애미', '니애비', '니미럴', '니미씹', '니미', '니기미', '니미뽕', '지기미', '지끼미',
       '엠창', '엄창', '애미뒤', '애비뒤', '애미없', '애비없', '엄마없', '아빠없', '애미디진', '애비디진',
       '느그부모', '니부모', '느그어미', '느그아비', '니엄마', '니아빠', '니할미', '니할애비', '고아새끼', '고아년', '고아놈',
-      '느금', '느금빠', '늑금마', '줫까', '줫이나까', '좆이나까',
+      '느금', '느금빠', '늑금마', '느개비', '너검엄빠', '줫까', '줫이나까', '좆이나까',
+      '씹', '씹구멍', '씹년', '씹덕', '씨방새', '씹쓰레기', '씹지랄', '씹창', '씹치남', '십장생',
       ...EN_TO_KR_TRANSLITERATIONS
     ],
     chosung: [
@@ -83,8 +86,13 @@ const SEEDS = {
     roots: [
       '닥쳐', '닭쳐', '아가리', '주둥이', '주댕이', '아갈', '주둥아리',
       '꺼져', '뒤져', '뒈져', '디져라', '디진다', '뒤질래', '뒈질', '뒤지', '뒈지',
-      '미친', '또라이', '돌아이', '머저리', '빡대가리', '병맛', '쪼다', '호구', '찐따', '미친년', '미친놈', '버러지', '쓰레기',
-      '엿먹어', '엿같', '개같', '씹같', '쿠소', '개소리', '개드립', '개돼지', '깝치', '깝죽', '싸가지', '지껄이', '까불지마'
+      '미친', '또라이', '돌아이', '머저리', '모지리', '빡대가리', '병맛', '쪼다', '호구', '찐따', '미친년', '미친놈', '버러지', '쓰레기',
+      '엿먹어', '엿같', '개같', '씹같', '쿠소', '개소리', '개드립', '개돼지', '깝치', '깝죽', '싸가지', '지껄이', '까불지마',
+      '개쓰레기', '개자식', '개지랄', '개차반', '거지새끼', '거렁뱅이', '경을칠놈', '그지깽깽이', '꼬붕', '꼴통',
+      '당나귀사촌', '닭대가리', '새대가리', '돌대가리', '돼지새끼', '되놈', '떙중', '땡추', '떨거지', '똘마니', '똘추', '똥개', '띨빵', '띨띨이', '딸피',
+      '렉카충', '맹추', '말하는가축', '망나니', '망할놈', '매국노', '반푼이', '밴댕이소갈딱지', '불한당', '비틱', '빠가', '빡추', '삐꾸',
+      '상폐녀', '얼간이', '여편네', '오랑캐', '쥐새끼', '짜져있어', '째져있어', '쩌리', '쫄보', '찌질이', '찌랭이', '찐찌버거', '처먹다', '추남', '추녀',
+      '폐급', '폐녀자', '허세충', '허접쓰레기', '호랑말코', '흑돼지'
     ],
     chosung: ['ㄷㅊ', 'ㅁㅊ', 'ㄲㅈ', 'ㅆㄱㅈ'],
     expandAffixes: true,
@@ -93,14 +101,16 @@ const SEEDS = {
   sexual: {
     roots: [
       '보지', '자지', '좌지', '꼬추', '곧휴', '정액', '섹스', '야스', '야동', '자위', '딸딸이', '불알', '부랄',
-      '똥구멍', '오나홀', '딸치', '잠지', '칭코', '보짓', '자짓', '잦이', '쟈지', '섹파', '폰섹',
+      '똥구멍', '똥꼬', '오나홀', '딸치', '잠지', '칭코', '보짓', '자짓', '보짓물', '자짓물', '잦이', '쟈지', '섹파', '폰섹',
       '따먹', '떡치', '보빨', '좆빨', '걸레', '창년', '창녀', '갈보', '매춘', '윤락',
       '유두', '꼭지', '클리', '클리토리스', '애널', '후장', '질싸', '질내사정', '강간', '윤간', '근친', '로리', '쇼타',
       '음경', '음부', '성교', '성관계', '오르가즘', '페니스', '바기나', '딜도', '바이브레이터', '콘돔',
       '가슴만', '젖꼭지', '젖통', '왕젖', '거유', '빈유', '노브라', '팬티벗', '속옷벗', '알몸', '나체',
       '사정하', '발기', '풀발', '조루', '지루', '능욕', '성노예', '변태새끼', '색마', '음란', '오랄',
       '사카시', '오나니', '펠라', '펠라치오', '커닐링구스', '핸드잡', '블로잡', '풋잡', '파이즈리',
-      '스와핑', '원나잇', '조건만남', '몸캠', '영통섹', '자위행위', '야설', 'hentai'
+      '스와핑', '원나잇', '조건만남', '몸캠', '영통섹', '자위행위', '야설', 'hentai',
+      '남창', '창남', '별창', '보슬아치', '보전깨', '보추', '보빨러', '빠구리', '빨통', '로리콘', '페도', '쇼타콘',
+      '육변기', '화냥년', '환향녀', '후빨', '양공주', '논다니'
     ],
     chosung: ['ㅅㅅ', 'ㅇㄷ', 'ㅈㅇ', 'ㅂㅈ', 'ㅈㅈ', 'ㄲㅊ', 'ㅇㄴㅎ', 'ㅈㄲ', 'ㅍㅅ', 'ㅅㅋㅅ'],
     expandAffixes: true,
@@ -108,15 +118,20 @@ const SEEDS = {
   },
   hate: {
     roots: [
-      '한남', '한남충', '김치남', '한녀', '김치녀', '페미나치', '꼴페미', '피싸개', '도구년', '설거지론', '보슬아치', '자슬아치', '된장녀', '맘충',
-      '틀딱', '틀딱충', '급식충', '노인네', '노슬아치', '잼민', '잼민이', '애새끼', '꼴통', '설명충', '진지충',
-      '장애년', '장애놈', '정신병자', '지체장애', '벙어리', '애자', '귀머거리', '절름발이', '장님', '문둥이', '병신새끼', '장애인새끼',
-      '깜둥이', '흑형', '짱깨', '짱개', '쪽바리', '왜놈', '조센징', '니그로', '칭총', '빨갱이', '동남아충', '조선족', '그지새끼', '니거', '간나', '쌍간나',
-      '홍어', '전라디언', '쌍도', '개쌍도', '통구이', '감자국', '개백정', '나치',
-      '운지', '노알라', '문재앙', '닭근혜', '대깨문', '달창', '일베충', '메갈', '워마드', '윤통', '응디', '문죄인', '윤깨문', '찢재명', '이죄명', '윤두창', 'mc무현', '부엉이바위', '이기딱',
-      '게이', '레즈비언', '레즈', '트젠', '똥꼬충', '호모새끼', '중력절', '야 기분 좋다', '우흥'
+      '한남', '한남충', '김치남', '한녀', '한녀충', '김치녀', '페미나치', '꼴페미', '피싸개', '도구년', '설거지론', '보슬아치', '자슬아치', '된장녀', '맘충', '냄져', '버팔로', '메갈리아', '메퇘지',
+      '틀딱', '틀딱충', '틀튜브', '항틀', '급식충', '노인네', '노슬아치', '잼민', '잼민이', '애새끼', '애비충', '꼴통', '설명충', '진지충', '삼엽충',
+      '장애년', '장애놈', '정신병자', '지체장애', '벙어리', '애자', '귀머거리', '절름발이', '장님', '문둥이', '병신새끼', '장애인새끼', '저능아', '정박아', '고자',
+      '깜둥이', '흑형', '짱깨', '짱개', '짱꼴라', '장궤', '쪽바리', '쪽발이', '왜놈', '조센징', '니그로', '칭총', '빨갱이', '동남아충', '조선족', '그지새끼', '니거', '간나', '쌍간나',
+      '양놈', '양키', '코쟁이', '외퀴', '토착왜구', '토착짤깨', '토착빨갱이', '튀기', '화짱조', '먹사', '앱등이', '오유충', '촛불좀비', '파쇼',
+      '홍어', '전라디언', '전라인민공화국', '전라민주주의인민공화국', '전라민국', '쌍도', '개쌍도', '통구이', '통구이드립', '감자국', '개백정', '나치', '멍청도', '네다홍',
+      '운지', '노알라', '문재앙', '닭근혜', '대깨문', '달창', '일베충', '메갈', '워마드', '윤통', '응디', '응딩이', '문죄인', '윤깨문', '찢재명', '이죄명', '윤두창', 'mc무현', '부엉이바위', '이기딱',
+      '게이', '레즈비언', '레즈', '트젠', '똥꼬충', '호모새끼', '중력절', '야 기분 좋다', '우흥', '재기해',
+      '런승만', '관통절', '탕탕절', '발터절', '건방절', '대국절', 'mc정희', '발정희', '반중력절', '역중력절', '땅크절', '엔젤두환', '똥탱크', '똥땅크',
+      '북딱북딱', '이기야', '이기이기', '노모티콘', '노무콘', '노무현자살', '무쿵현따', '노운지', '노탄절', '뇌물현', '운지절',
+      '샹거스', '샹구스', '다이쥬', '레이디가카', '원조가카', '베츙이', '베충이', '슨상', '슨상그라드', '슨탄절', '슨삭절', '암베', '일게이', '일밍아웃',
+      '정게할배', '파오후', '쿰척쿰척', '폭동절', '혁명절', '호떡절', '압력절', '나거한', '혼모노', '훔바훔바'
     ],
-    chosung: ['ㅎㄴ', 'ㅌㄸ', 'ㄱㅅㅊ', 'ㅉㄲ', 'ㅉㅂㄹ', 'ㅇㅂㅊ'],
+    chosung: ['ㅎㄴ', 'ㅌㄸ', 'ㄱㅅㅊ', 'ㅉㄲ', 'ㅉㅂㄹ', 'ㅇㅂㅊ', 'ㄴㄷㅎ', 'ㅁㅈㅎ', 'ㄴㄷㅆ'],
     expandAffixes: true,
     expandPhonetics: false
   },
@@ -132,6 +147,76 @@ const SEEDS = {
     ],
     shortCodes: ['wtf', 'stfu', 'gtfo', 'lmfao', 'omfg', 'af', 'mf', 'sob', 'pos', 'kys', 'milf', 'dilf', 'bbc', 'bdsm', 'smh', 'nsfw'],
     expandAffixes: true
+  },
+  japanese: {
+    roots: [
+      'くそ', 'クソ', 'くそったれ', 'クソッタレ', 'くそがき', 'クソガキ', 'くそじじい', 'クソジジイ', 'くそばばあ', 'クソババア',
+      '死ね', 'しね', 'シネ', '殺す', 'ころす', 'コロス', 'ぶっ殺す', 'ぶっころす', 'くたばれ', 'クタバレ',
+      'ばか', 'バカ', '馬鹿', 'ばかやろう', 'バカヤロウ', '馬鹿野郎', 'あほ', 'アホ', '阿呆', 'ぼけ', 'ボケ', 'かす', 'カス', 'ごみ', 'ゴミ',
+      'きもい', 'キモイ', '気持ち悪い', 'うざい', 'ウザイ', '黙れ', 'だまれ', 'ダマレ', '消えろ', 'きえろ', 'キエロ',
+      'ちんこ', 'チンコ', 'ちんぽ', 'チンポ', 'ちんちん', 'チンチン', 'まんこ', 'マンコ', 'おまんこ', 'オマンコ',
+      'セックス', 'せっくす', 'オナニー', 'おなにー', 'フェラ', 'ふぇら', 'やりまん', 'ヤリマン', 'やりちん', 'ヤリチン',
+      '売春', '強姦', 'レイプ', 'れいぷ', '変態', 'へんたい', 'ヘンタイ', '痴漢', 'ちかん', 'ロリコン', 'ショタコン',
+      'きめえ', 'キメエ', 'てめえ', 'テメエ', 'このやろう', 'コノヤロウ', 'ふざけるな', 'ブス', 'ぶす', 'デブ', 'でぶ',
+      '池沼', 'ちしょう', 'ガイジ', 'がいじ', '基地外', 'きちがい', 'キチガイ', 'チョン', 'ちょん', '在日', 'シナ', '支那', '土人'
+    ]
+  },
+  chinese: {
+    roots: [
+      '操你妈', '草你妈', '肏你妈', '操你娘', '草泥马', '艹你妈', '我操', '卧槽', '我草', '你妈逼', '尼玛逼', '妈逼', '傻逼', '煞笔', '沙比', 'sb',
+      '牛逼', '装逼', '逼样', '贱人', '贱货', '婊子', '妓女', '荡妇', '破鞋', '臭婊子', '狗娘养', '王八蛋', '混蛋', '混账',
+      '去死', '死全家', '全家死光', '死妈', '司马', '死爹', '孤儿', '脑残', '智障', '弱智', '白痴', '蠢货', '蠢猪', '废物', '垃圾',
+      '滚蛋', '滚开', '闭嘴', '放屁', '狗屁', '吃屎', '吃大便', '畜生', '禽兽', '杂种', '杂碎', '野种', '私生子',
+      '鸡巴', '几把', 'jb', '屌', '吊毛', '阴茎', '阴道', '淫荡', '强奸', '轮奸', '自慰', '打飞机', '口交', '肛交', '做爱', '色情', '黄片',
+      '台巴子', '支那', '鬼子', '小日本', '棒子', '高丽棒子', '黑鬼', '尼哥', '阿三', '红卫兵', '汉奸', '卖国贼'
+    ]
+  },
+  russian: {
+    roots: [
+      'сука', 'блять', 'блядь', 'бля', 'хуй', 'хуйня', 'хуесос', 'нахуй', 'похуй', 'охуеть', 'пизда', 'пиздец', 'пиздеть',
+      'ебать', 'ебаный', 'еблан', 'ебало', 'уебок', 'уёбок', 'заебал', 'долбоеб', 'долбоёб', 'мудак', 'мудила',
+      'пидор', 'пидорас', 'педик', 'гандон', 'гондон', 'шлюха', 'проститутка', 'шалава', 'мразь', 'тварь', 'ублюдок',
+      'дебил', 'идиот', 'даун', 'кретин', 'тупой', 'дурак', 'дура', 'сукинсын', 'сдохни', 'убью', 'заткнись', 'пошелнахуй',
+      'чурка', 'хач', 'хохол', 'москаль', 'жид', 'ниггер', 'нигер', 'черножопый', 'писька', 'член', 'вагина', 'трахать', 'дрочить'
+    ]
+  },
+  spanish: {
+    roots: [
+      'puta', 'puto', 'putamadre', 'hijodeputa', 'hijodeperra', 'mierda', 'cabron', 'cabrón', 'pendejo', 'pendeja',
+      'gilipollas', 'joder', 'coño', 'cono', 'verga', 'pinga', 'polla', 'chocho', 'panocha', 'culero', 'culo',
+      'maricon', 'maricón', 'marica', 'joto', 'puñal', 'punal', 'zorra', 'perra', 'ramera', 'prostituta',
+      'idiota', 'imbecil', 'imbécil', 'estupido', 'estúpido', 'retrasado', 'subnormal', 'bastardo', 'malparido',
+      'gonorrea', 'carechimba', 'chupapollas', 'mamaguevo', 'mamahuevo', 'chingar', 'chingatumadre', 'vetealamierda',
+      'muérete', 'muerete', 'suicidate', 'suicídate', 'negrodemierda', 'sudaca', 'follar', 'paja', 'pajero'
+    ]
+  },
+  french: {
+    roots: [
+      'putain', 'pute', 'filsdepute', 'fdp', 'merde', 'connard', 'connasse', 'con', 'conne', 'encule', 'enculé',
+      'salope', 'salaud', 'batard', 'bâtard', 'nique', 'niquetamere', 'niquetamère', 'ntm', 'ta gueule', 'tagueule',
+      'fermetagueule', 'ftg', 'pd', 'pede', 'pédé', 'tapette', 'gouine', 'negre', 'nègre', 'bougnoule', 'youpin',
+      'bite', 'couille', 'couilles', 'chatte', 'nichons', 'branleur', 'branleuse', 'branler', 'baise', 'baiser',
+      'suce', 'sucer', 'viol', 'violer', 'cretin', 'crétin', 'debile', 'débile', 'attarde', 'attardé', 'creve', 'crève', 'va te faire'
+    ]
+  },
+  german: {
+    roots: [
+      'scheisse', 'scheiße', 'fick', 'ficken', 'fickdich', 'hurensohn', 'hure', 'nutte', 'schlampe', 'fotze',
+      'arschloch', 'arsch', 'wichser', 'wixer', 'bastard', 'missgeburt', 'spast', 'spasti', 'behindert', 'behinderter',
+      'vollidiot', 'idiot', 'trottel', 'depp', 'penner', 'drecksau', 'miststück', 'miststueck', 'verpissdich', 'haltdiefresse',
+      'schwuchtel', 'schwul', 'kanake', 'neger', 'nigger', 'nazi', 'siegheil', 'schwanz', 'schwanzlutscher', 'titten',
+      'muschi', 'vergewaltigung', 'stirb', 'bringdichum', 'kack', 'kacke', 'pisser', 'pisse'
+    ]
+  },
+  portuguese: {
+    roots: [
+      'puta', 'puto', 'filhodaputa', 'fdp', 'merda', 'caralho', 'porra', 'buceta', 'boceta', 'xota', 'xoxota',
+      'pau', 'piroca', 'rola', 'pica', 'cu', 'cuzão', 'cuzao', 'arrombado', 'arrombada', 'foder', 'foda', 'fodase',
+      'vai se foder', 'vaisefoder', 'vaitomarnocu', 'vtnc', 'viado', 'veado', 'bicha', 'sapatão', 'sapatao',
+      'vagabunda', 'vagabundo', 'piranha', 'vadia', 'prostituta', 'corno', 'corna', 'otario', 'otário', 'babaca',
+      'imbecil', 'idiota', 'retardado', 'mongol', 'desgraçado', 'desgracado', 'macaco', 'crioulo', 'pretoimundo',
+      'morre', 'semata', 'estupro', 'estuprar', 'punheta', 'punheteiro', 'boquete'
+    ]
   }
 };
 
@@ -143,7 +228,7 @@ const SAFE_WHITELIST = new Set([
   '자지마', '자지말', '자지않', '안자지', '못자지', '남자지', '여자지', '감자지', '개발자', '관리자', '사용자', '자지원', '자기위로',
   '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추', '고추밭', '고추잠자리',
   '개나리', '개구리', '개미', '조개', '날개', '안개', '무지개', '소개', '거미', '친구', '동그라미',
-  '뒤져보', '뒤져봐', '뒤져본', '뒤져봄', '뒤질뻔', '카카오', '카톡', '카페', '카드', '니가', '내가', '너가', '우리가',
+  '뒤져보', '뒤져봐', '뒤져본', '뒤져봄', '뒤질뻔', '카카오', '카톡', '카페', '카드', '니가', '내가', '너가', '네가', '우리가',
   '라운지', '운지버섯', '미친듯', '미친듯이', '미친척', '걸레질', '걸레짝', '호모사피엔스', '쓰레기통', '쓰레기봉투', '분리수거',
   '성관계교육', '성교육', '콘돔사용법', '신병교육대', '발시려', '나존재', '다음부터', '다음부턴', '이기자지자',
   '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
@@ -152,12 +237,16 @@ const SAFE_WHITELIST = new Set([
   '새끼발가락', '새끼호랑이',
   '부자지간', '모자지간', '사자지간', '혼자지내', '오랄비', '오랄테스트',
   '게시판', '게시물', '게시글', '게시자', '게시대', '개시일', '개시장', '개시발',
+  '국정원', '노무현', '전대통령', '이재명', '지지영상', '민주화', '반일충',
   'class', 'pass', 'grass', 'glass', 'mass', 'bass', 'brass', 'sass', 'classic', 'classify', 'password', 'passage', 'passenger',
   'assassin', 'assassinate', 'asset', 'assist', 'assistant', 'associate', 'assume', 'assure',
   'cockpit', 'cocktail', 'peacock', 'hancock', 'hitchcock',
   'scunthorpe', 'dickens', 'moby dick', 'kumquat', 'document', 'cucumber', 'circumstance',
   'shitake', 'shiitake', 'analyst', 'analysis', 'canal', 'banal',
-  'hell', 'hello', 'shell', 'shello', 'therapist', 'grape', 'drape', 'scrape'
+  'hell', 'hello', 'shell', 'shello', 'therapist', 'grape', 'drape', 'scrape',
+  'con', 'cons', 'icon', 'icons', 'second', 'economy', 'contact', 'content', 'control', 'context', 'concept', 'continue',
+  'pau', 'saopaulo', 'cu', 'cubic', 'cute', 'cup', 'cut', 'culture', 'current', 'custom', 'customer', 'focus', 'document',
+  'pd', 'pdf', 'update', 'sb', 'usb'
 ]);
 
 function composeSyllable(choIdx, jungIdx, jongIdx) {
@@ -226,6 +315,13 @@ function generateEnglishVariants(root) {
   return [...variants];
 }
 
+function foldDiacritics(str) {
+  return str
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
 function buildAllDictionaries() {
   const output = {
     profanity: new Set(),
@@ -233,6 +329,13 @@ function buildAllDictionaries() {
     sexual: new Set(),
     hate: new Set(),
     english: new Set(),
+    japanese: new Set(),
+    chinese: new Set(),
+    russian: new Set(),
+    spanish: new Set(),
+    french: new Set(),
+    german: new Set(),
+    portuguese: new Set(),
     exceptions: [...SAFE_WHITELIST]
   };
 
@@ -257,13 +360,11 @@ function buildAllDictionaries() {
           for (const pre of KR_PREFIXES) {
             const w1 = `${pre}${base}`;
             if (!SAFE_WHITELIST.has(w1)) output[cat].add(w1);
+          }
 
-            for (const suf of KR_SUFFIXES) {
-              if (!pre && !suf) continue;
-              if (pre && suf && base.length > 3) continue;
-              const w2 = `${pre}${base}${suf}`;
-              if (!SAFE_WHITELIST.has(w2)) output[cat].add(w2);
-            }
+          for (const suf of KR_SUFFIXES) {
+            const w2 = `${base}${suf}`;
+            if (!SAFE_WHITELIST.has(w2)) output[cat].add(w2);
           }
         }
       }
@@ -285,6 +386,19 @@ function buildAllDictionaries() {
     }
   }
 
+  for (const lang of ['japanese', 'chinese', 'russian', 'spanish', 'french', 'german', 'portuguese']) {
+    for (const root of SEEDS[lang].roots) {
+      const lower = root.toLowerCase().trim();
+      if (!lower || SAFE_WHITELIST.has(lower)) continue;
+      output[lang].add(lower);
+
+      const folded = foldDiacritics(lower);
+      if (folded && folded !== lower && !SAFE_WHITELIST.has(folded)) {
+        output[lang].add(folded);
+      }
+    }
+  }
+
   const serialized = {
     meta: {
       counts: {
@@ -293,6 +407,13 @@ function buildAllDictionaries() {
         sexual: output.sexual.size,
         hate: output.hate.size,
         english: output.english.size,
+        japanese: output.japanese.size,
+        chinese: output.chinese.size,
+        russian: output.russian.size,
+        spanish: output.spanish.size,
+        french: output.french.size,
+        german: output.german.size,
+        portuguese: output.portuguese.size,
         exceptions: output.exceptions.length
       }
     },
@@ -301,7 +422,14 @@ function buildAllDictionaries() {
       slang: [...output.slang],
       sexual: [...output.sexual],
       hate: [...output.hate],
-      english: [...output.english]
+      english: [...output.english],
+      japanese: [...output.japanese],
+      chinese: [...output.chinese],
+      russian: [...output.russian],
+      spanish: [...output.spanish],
+      french: [...output.french],
+      german: [...output.german],
+      portuguese: [...output.portuguese]
     },
     exceptions: output.exceptions
   };
@@ -309,7 +437,7 @@ function buildAllDictionaries() {
   const outDir = path.join(__dirname, '..', 'src', 'generated');
   fs.mkdirSync(outDir, { recursive: true });
   const outFile = path.join(outDir, 'expanded-dict.json');
-  fs.writeFileSync(outFile, JSON.stringify(serialized, null, 2), 'utf8');
+  fs.writeFileSync(outFile, JSON.stringify(serialized), 'utf8');
 
   console.log('Dictionary build complete:', serialized.meta.counts);
 }
