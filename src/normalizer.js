@@ -172,11 +172,21 @@ function stripEmojiCodes(str) {
     .replace(/:[a-zA-Z0-9_+-]{1,32}:/g, (m) => ' '.repeat(m.length));
 }
 
+const SMALL_CAPS_MAP = {
+  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g', 'ʜ': 'h',
+  'ɪ': 'i', 'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p',
+  'ʀ': 'r', 'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z'
+};
+
 function mapMathAndEnclosedCodePoint(cp) {
   if (cp >= 0x249c && cp <= 0x24b5) return String.fromCharCode(cp - 0x249c + 97);
   if (cp >= 0x24b6 && cp <= 0x24cf) return String.fromCharCode(cp - 0x24b6 + 65);
   if (cp >= 0x24d0 && cp <= 0x24e9) return String.fromCharCode(cp - 0x24d0 + 97);
   if (cp >= 0xff01 && cp <= 0xff5e) return String.fromCharCode(cp - 0xfee0);
+  // 네모(🄰) / 검은 동그라미(🅐) / 검은 네모(🅰) 알파벳
+  if (cp >= 0x1f130 && cp <= 0x1f149) return String.fromCharCode(cp - 0x1f130 + 97);
+  if (cp >= 0x1f150 && cp <= 0x1f169) return String.fromCharCode(cp - 0x1f150 + 97);
+  if (cp >= 0x1f170 && cp <= 0x1f189) return String.fromCharCode(cp - 0x1f170 + 97);
 
   if (cp >= 0x1d400 && cp <= 0x1d6a3) {
     const offset = cp - 0x1d400;
@@ -221,6 +231,10 @@ function normalizeCompatJamoAndWidth(str) {
       continue;
     }
     const cp = ch.codePointAt(0);
+    if (SMALL_CAPS_MAP[ch]) {
+      out += SMALL_CAPS_MAP[ch];
+      continue;
+    }
     if (cp > 0x2000) {
       const mapped = mapMathAndEnclosedCodePoint(cp);
       if (mapped) {
@@ -443,6 +457,23 @@ function collectSeparatedSingleSpans(tokenSpans, isTargetToken, transformFn = nu
 }
 
 function mapNormalizedSpanToSafeText(safeText, normStart, normEnd) {
+  // 서로게이트 쌍(𝐬, 🅂 등)이 BMP 글자 1개로 정규화되면 UTF-16 길이가 달라져 위치가 어긋난다.
+  if (/[\ud800-\udbff]/.test(safeText) && stripInvisibleAndMarks(safeText) === safeText) {
+    const starts = [];
+    const ends = [];
+    let rawPos = 0;
+    for (const ch of safeText) {
+      const len = normalizeCompatJamoAndWidth(ch).length;
+      for (let k = 0; k < len; k++) {
+        starts.push(rawPos);
+        ends.push(rawPos + ch.length);
+      }
+      rawPos += ch.length;
+    }
+    if (normStart >= 0 && normStart < starts.length && normEnd > normStart) {
+      return { start: starts[normStart], end: ends[Math.min(normEnd, ends.length) - 1] };
+    }
+  }
   const rawTokens = extractTokenSpans(safeText, /[^\s]+/g);
   if (rawTokens.length === 0) return null;
   let cursor = 0;
