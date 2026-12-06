@@ -186,7 +186,7 @@ class bareunMal {
     const splitBypassEval = cleanTail.length > 0 ? this._evaluate(joinedRecent) : null;
 
     const recentViolations = prevList.filter((p) => p.score >= this.reviewThreshold).length;
-    const escalationBoost = recentViolations > 0 ? Math.min(0.25, recentViolations * 0.1) : 0;
+    const escalationBoost = recentViolations > 0 ? Math.min(0.12, recentViolations * 0.04) : 0;
 
     let finalScore = current.score;
     let finalCategories = current.categories;
@@ -204,9 +204,6 @@ class bareunMal {
 
     if (finalScore > 0 && escalationBoost > 0) {
       finalScore = Number(Math.min(1.0, finalScore + escalationBoost).toFixed(2));
-      if (finalScore >= 0.95) finalSeverity = 'critical';
-      else if (finalScore >= 0.85) finalSeverity = 'high';
-      else if (finalScore >= 0.65 && finalSeverity === 'low') finalSeverity = 'medium';
     }
 
     prevList.push({ text: String(text || ''), score: finalScore, at: now });

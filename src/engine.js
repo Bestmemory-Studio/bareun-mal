@@ -1,18 +1,18 @@
 const { decomposeHangul, createTextViews } = require('./normalizer');
 
 const CATEGORY_WEIGHTS = {
-  profanity: 0.95,
-  hate: 0.95,
-  sexual: 0.92,
-  slang: 0.85,
-  english: 0.9,
-  japanese: 0.9,
-  chinese: 0.9,
-  russian: 0.9,
-  spanish: 0.9,
-  french: 0.9,
-  german: 0.9,
-  portuguese: 0.9
+  profanity: 0.92,
+  hate: 0.94,
+  sexual: 0.90,
+  slang: 0.74,
+  english: 0.88,
+  japanese: 0.88,
+  chinese: 0.88,
+  russian: 0.88,
+  spanish: 0.88,
+  french: 0.88,
+  german: 0.88,
+  portuguese: 0.88
 };
 
 const PRIORITY_ORDER = {
@@ -154,55 +154,55 @@ const CONTEXTUAL_RULES = [
   {
     category: 'profanity',
     root: '패드립',
-    weight: 0.88,
+    weight: 0.96,
     pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모|부모님)(?:가|는|을|를|도|의|이|한테|에게|\s)+.{0,12}(하늘나라|뒤졌|죽었|없냐|없네|없는|없으신가|없으시냐|없나|안계시|가셨|창녀|창년|걸레|보지|자지|홀수)/g
   },
   {
     category: 'profanity',
     root: '패드립',
-    weight: 0.82,
+    weight: 0.94,
     pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/g
   },
   {
     category: 'english',
     root: 'your mother',
-    weight: 0.85,
+    weight: 0.92,
     pattern: /\b(?:your|ur)\s+(?:mother|mom|mum|mama)\b/gi
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.88,
+    weight: 0.95,
     pattern: /(?:가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.86,
+    weight: 0.94,
     pattern: /(?:나랑|같이|오늘밤|둘이|단둘이).{0,10}(자자|할래|따먹|박자)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.86,
+    weight: 0.94,
     pattern: /(?:모텔|호텔|러브호텔|무인텔|자취방|원룸|침대)(?:에|으로|에서|을|를|\s)*.{0,8}(가자|갈래|오자|올래|들어갈래|자자|할래|하자|먹자|따먹|박자)/g
   },
   {
     category: 'slang',
     root: '자해유도',
-    weight: 0.92,
+    weight: 0.98,
     pattern: /(나가|그냥|빨리|어서|go).{0,8}(뒤져|죽어|뒈져|자살|kill yourself)/gi
   },
   {
     category: 'english',
     root: 'insult',
-    weight: 0.9,
+    weight: 0.93,
     pattern: /\b(eat my ass|suck my dick|shut the fuck up|piece of shit|dumb ass)\b/gi
   },
   {
     category: 'profanity',
     root: '좆까',
-    weight: 0.9,
+    weight: 0.93,
     pattern: /(?:좆|줫|좃|ㅈ)\s*(?:이나\s*)?까(?:잡숴|잡수|먹|드|라|세|지|고|는|면)/g
   }
 ];
@@ -219,7 +219,7 @@ const EXTRA_SAFE_EXCEPTIONS = [
 const SKIP_EXACT_MASKING = new Set(['개시발', '노무현', 'cu']);
 
 const DIRECTED_ATTACK_RE = /(?:^|[\s,.!?])(?:너|니|네|느그|너희|니가|네가|이새끼|그새끼|저새끼|이년|그년|저년|이놈|그놈|저놈|당신|니놈|니년|you|u|ur|your)(?:$|[\s,.!?는은이가을를도한테에게])/i;
-const AMPLIFIER_PREFIX_RE = /(?:개|씹|존나|졸라|핵|왕|미친|돌은|fucking|motherfucking|fucking|goddamn)/i;
+const AMPLIFIER_PREFIX_RE = /(?:개|씹|존나|졸라|핵|왕|미친|돌은|fucking|motherfucking|goddamn)/i;
 const QUOTED_OR_META_RE = /(?:["'「『].{1,25}["'」』]\s*(?:라고|이라고|라는|이라는|란|이란|을|를)|욕설\s*(?:필터|테스트|감지|예시)|쓰지\s*말|하지\s*말|금지어)/;
 
 const CATEGORY_REPLACEMENTS = {
@@ -240,15 +240,15 @@ const CATEGORY_REPLACEMENTS = {
 function computeSeverity(score, hits, categories, contextInfo) {
   if (score <= 0 || hits.length === 0) return 'none';
   const hasCriticalCategory = categories.includes('hate') || categories.includes('sexual');
-  const hasSelfHarmOrSlur = hits.some((h) => h.root === '자해유도' || h.root === '패드립' || h.root === '고인비하');
+  const hasSelfHarmOrSlur = hits.some((h) => h.root === '자해유도' || h.root === '패드립' || h.root === '고인비하' || h.root === '성희롱');
 
-  if (score >= 0.95 && (hasSelfHarmOrSlur || (hasCriticalCategory && contextInfo.directed) || categories.length >= 2)) {
+  if (hasSelfHarmOrSlur || (score >= 0.96 && ((hasCriticalCategory && contextInfo.directed) || categories.length >= 2))) {
     return 'critical';
   }
-  if (score >= 0.85 || (score >= 0.75 && contextInfo.directed)) {
+  if (score >= 0.88 || (score >= 0.82 && contextInfo.directed)) {
     return 'high';
   }
-  if (score >= 0.65) {
+  if (score >= 0.74) {
     return 'medium';
   }
   return 'low';
@@ -711,7 +711,7 @@ function evaluateText(rawText, index, enabledCategories) {
       searchTrie(index.koreanChosungTrie, wv.consonants, (item, sIdx, eIdx) => {
         const mappedSpans = sliceViewSpans(wv.spans, sIdx, eIdx, wv.consonants.length);
         const wordSpans = mappedSpans.length > 0 ? mappedSpans : findWordSpansInSafeText(wv.raw, sIdx, eIdx);
-        recordHit(item.category, item.root, 'chosung', 0.88, wordSpans);
+        recordHit(item.category, item.root, 'chosung', 0.85, wordSpans);
       });
     }
   }
@@ -780,7 +780,7 @@ function evaluateText(rawText, index, enabledCategories) {
 
   const baseMaxScore = hits.reduce((max, h) => Math.max(max, h.score), 0);
   const categories = [...new Set(hits.map((h) => h.category))];
-  const multiHitBonus = hits.length >= 2 ? Math.min(0.08, (hits.length - 1) * 0.03) : 0;
+  const multiHitBonus = hits.length >= 2 ? Math.min(0.06, (hits.length - 1) * 0.02) : 0;
   const score = baseMaxScore > 0 ? Number(Math.min(1.0, baseMaxScore + multiHitBonus).toFixed(2)) : 0;
   const severity = computeSeverity(score, hits, categories, contextInfo);
 
