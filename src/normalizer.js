@@ -85,6 +85,8 @@ const EMOJI_AND_SYMBOL_SEEDS = [
 ];
 
 const MULTI_CHAR_REPLACEMENTS = [
+  [/([ㄱ-ㅎ])H(?![a-zA-Z])/g, '$1ㅐ'],
+  [/([ㄲㄸㅃㅆㅉ])[\\|](?![\\|])/g, '$1ㅣ'],
   [/_\s*[ㅣ|1!Il/\\]\s*_/g, '뻐큐'],
   [/[\/／][\\＼]/g, '시'],
   [/[\^＾]{2}\s*[ㅣ|1!Il｜¦]/g, '씨'],
@@ -470,7 +472,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const collapsed = normalized.replace(/([^\s])\1{2,}/g, '$1$1');
   const withoutUrls = preStrippedUrls
     ? collapsed
-    : collapsed.replace(/https?:\/\/\S+|www\.\S+/gi, (m) => ' '.repeat(m.length));
+    : collapsed.replace(/(?:https?:\/\/|www\.)[!-~]+/gi, (m) => ' '.repeat(m.length));
   const multiMapped = applyMultiCharRules(withoutUrls);
 
   const withoutTimeExpressions = /\d/.test(multiMapped)
@@ -581,11 +583,20 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const baseEnSpans = extractTokenSpans(enLower, /[a-z0-9]+/g);
     for (const sp of baseEnSpans) addEnEntry(sp.token, sp);
 
+    const unsplitEnSpans = extractTokenSpans(lookalikeNormalized.toLowerCase(), /[a-z0-9]+/g);
+    for (const sp of unsplitEnSpans) addEnEntry(sp.token, sp);
+
     const leetEnSpans = extractTokenSpans(enLeet, /[a-z]+/g);
     for (const sp of leetEnSpans) addEnEntry(sp.token, sp);
 
     const mergedSingleEn = collectSeparatedSingleSpans(leetEnSpans, (t) => /^[a-z]$/.test(t));
     for (const m of mergedSingleEn) addEnEntry(m.word, m);
+
+    const singleCharCollapsedSpans = extractTokenSpans(enLeet, /(?:^|\s)[a-z](?:\s+[a-z])+(?=\s|$)/g);
+    for (const sp of singleCharCollapsedSpans) {
+      const collapsedTok = sp.token.replace(/\s+/g, '');
+      addEnEntry(collapsedTok, sp);
+    }
 
     const mixedEnJamoReplaced = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(normalized)
       ? normalized
