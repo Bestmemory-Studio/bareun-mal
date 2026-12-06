@@ -124,7 +124,9 @@ const CYRILLIC_LOOKALIKE_MAP = {
   'І': 'i', 'А': 'a', 'Е': 'e', 'О': 'o', 'Р': 'p', 'С': 'c', 'У': 'y', 'Х': 'x',
   'Σ': 'e', 'σ': 'e', 'ε': 'e', 'Ε': 'e', 'α': 'a', 'Α': 'a', 'ο': 'o', 'Ο': 'o',
   'ι': 'i', 'Ι': 'i', 'υ': 'u', 'Υ': 'u', 'κ': 'k', 'Κ': 'k', 'ν': 'v', 'Ν': 'n',
-  'τ': 't', 'Τ': 't', 'ρ': 'p', 'Ρ': 'p', 'χ': 'x', 'Χ': 'x'
+  'τ': 't', 'Τ': 't', 'ρ': 'p', 'Ρ': 'p', 'χ': 'x', 'Χ': 'x',
+  'є': 'e', 'Є': 'e', 'ѕ': 's', 'Ѕ': 's', 'ј': 'j', 'Ј': 'j', 'ԁ': 'd', 'Ԁ': 'd',
+  'ɡ': 'g', 'ɩ': 'i', 'Ɩ': 'i', 'ı': 'i', 'İ': 'i', 'ℓ': 'l', 'ℐ': 'i', 'ℒ': 'l'
 };
 
 const KR_VISUAL_MAP = {
@@ -583,7 +585,8 @@ function createTextViews(rawText, preStrippedUrls = false) {
   });
 
   const lookalikeNormalized = applyCharMap(multiMapped, CYRILLIC_LOOKALIKE_MAP);
-  const hasLatin = /[a-zA-Z]/.test(lookalikeNormalized);
+  const enLeetCandidate = applyCharMap(lookalikeNormalized.toLowerCase(), EN_LEET_MAP);
+  const hasLatin = /[a-zA-Z]/.test(lookalikeNormalized) || /[a-z]/.test(enLeetCandidate);
   const qwertyDirectHits = [];
   let qwertyJamo = '';
   let shortQwertyConsonants = '';
@@ -611,7 +614,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
     shortQwertyConsonants = decomposeHangul(shortQwertyOnlyTokens.map(qwertyToJamo).join('')).standaloneConsonants;
 
     const enLowerDirect = lookalikeNormalized.toLowerCase();
-    const enLeetDirect = applyCharMap(enLowerDirect, EN_LEET_MAP);
+    const enLeetDirect = enLeetCandidate;
 
     const camelSplit = lookalikeNormalized
       .replace(/([a-z])([A-Z])/g, '$1 $2')
