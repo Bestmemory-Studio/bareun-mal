@@ -123,7 +123,7 @@ const SEEDS = {
       '장애년', '장애놈', '정신병자', '지체장애', '벙어리', '애자', '귀머거리', '절름발이', '장님', '문둥이', '병신새끼', '장애인새끼', '저능아', '정박아', '고자',
       '깜둥이', '흑형', '짱깨', '짱개', '짱꼴라', '장궤', '쪽바리', '쪽발이', '왜놈', '조센징', '니그로', '칭총', '빨갱이', '동남아충', '조선족', '그지새끼', '니거', '간나', '쌍간나',
       '양놈', '양키', '코쟁이', '외퀴', '토착왜구', '토착짤깨', '토착빨갱이', '튀기', '화짱조', '먹사', '앱등이', '오유충', '촛불좀비', '파쇼',
-      '홍어', '전라디언', '전라인민공화국', '전라민주주의인민공화국', '전라민국', '쌍도', '개쌍도', '통구이', '통구이드립', '감자국', '개백정', '나치', '멍청도', '네다홍',
+      '홍어', '전라디언', '전라인민공화국', '전라민국', '쌍도', '개쌍도', '통구이', '통구이드립', '감자국', '개백정', '나치', '멍청도', '네다홍',
       '운지', '노알라', '문재앙', '닭근혜', '대깨문', '달창', '일베충', '메갈', '워마드', '윤통', '응디', '응딩이', '문죄인', '윤깨문', '찢재명', '이죄명', '윤두창', 'mc무현', '부엉이바위', '이기딱',
       '게이', '레즈비언', '레즈', '트젠', '똥꼬충', '호모새끼', '중력절', '야 기분 좋다', '우흥', '재기해',
       '런승만', '관통절', '탕탕절', '발터절', '건방절', '대국절', 'mc정희', '발정희', '반중력절', '역중력절', '땅크절', '엔젤두환', '똥탱크', '똥땅크',
@@ -399,47 +399,50 @@ function buildAllDictionaries() {
     }
   }
 
-  const serialized = {
-    meta: {
-      counts: {
-        profanity: output.profanity.size,
-        slang: output.slang.size,
-        sexual: output.sexual.size,
-        hate: output.hate.size,
-        english: output.english.size,
-        japanese: output.japanese.size,
-        chinese: output.chinese.size,
-        russian: output.russian.size,
-        spanish: output.spanish.size,
-        french: output.french.size,
-        german: output.german.size,
-        portuguese: output.portuguese.size,
-        exceptions: output.exceptions.length
-      }
-    },
-    dictionary: {
-      profanity: [...output.profanity],
-      slang: [...output.slang],
-      sexual: [...output.sexual],
-      hate: [...output.hate],
-      english: [...output.english],
-      japanese: [...output.japanese],
-      chinese: [...output.chinese],
-      russian: [...output.russian],
-      spanish: [...output.spanish],
-      french: [...output.french],
-      german: [...output.german],
-      portuguese: [...output.portuguese]
-    },
+  const outDir = path.join(__dirname, '..', 'src', 'generated');
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const koData = {
+    profanity: [...output.profanity],
+    slang: [...output.slang],
+    sexual: [...output.sexual],
+    hate: [...output.hate],
     exceptions: output.exceptions
   };
 
-  const outDir = path.join(__dirname, '..', 'src', 'generated');
-  fs.mkdirSync(outDir, { recursive: true });
-  const outFile = path.join(outDir, 'expanded-dict.json');
-  fs.writeFileSync(outFile, JSON.stringify(serialized), 'utf8');
+  const enData = {
+    english: [...output.english]
+  };
 
-  console.log('Dictionary build complete:', serialized.meta.counts);
+  const intlData = {
+    japanese: [...output.japanese],
+    chinese: [...output.chinese],
+    russian: [...output.russian],
+    spanish: [...output.spanish],
+    french: [...output.french],
+    german: [...output.german],
+    portuguese: [...output.portuguese]
+  };
+
+  fs.writeFileSync(path.join(outDir, 'dict-ko.json'), JSON.stringify(koData), 'utf8');
+  fs.writeFileSync(path.join(outDir, 'dict-en.json'), JSON.stringify(enData), 'utf8');
+  fs.writeFileSync(path.join(outDir, 'dict-intl.json'), JSON.stringify(intlData), 'utf8');
+
+  console.log('Dictionary build complete:', {
+    profanity: koData.profanity.length,
+    slang: koData.slang.length,
+    sexual: koData.sexual.length,
+    hate: koData.hate.length,
+    english: enData.english.length,
+    japanese: intlData.japanese.length,
+    chinese: intlData.chinese.length,
+    russian: intlData.russian.length,
+    spanish: intlData.spanish.length,
+    french: intlData.french.length,
+    german: intlData.german.length,
+    portuguese: intlData.portuguese.length,
+    exceptions: koData.exceptions.length
+  });
 }
 
 buildAllDictionaries();

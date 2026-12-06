@@ -72,6 +72,18 @@ const QWERTY_DIRECT_PROFANITY = new Map([
   ['tr', { category: 'profanity', root: 'ㅅㄲ' }]
 ]);
 
+const EMOJI_AND_SYMBOL_SEEDS = [
+  { pattern: /🖕|凸|:middle_finger(?=_tone\d)?:|:fu:/gi, category: 'profanity', root: '뻐큐' },
+  { pattern: /👉\s*👌|👉\s*🕳️?|:ok_hand:\s*:point_right:|:point_right:\s*:ok_hand:/gi, category: 'sexual', root: '섹스' },
+  { pattern: /🍆|:eggplant:/gi, category: 'sexual', root: '자지' },
+  { pattern: /🍑|:peach:/gi, category: 'sexual', root: '보지' },
+  { pattern: /💦|:sweat_drops:/gi, category: 'sexual', root: '정액' },
+  { pattern: /卐|卍/g, category: 'hate', root: '나치' },
+  { pattern: /<a?:[a-zA-Z0-9_]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|sibal|byungsin)[a-zA-Z0-9_]*:\d+>/gi, category: 'profanity', root: '커스텀이모지' },
+  { pattern: /:[a-zA-Z0-9_+-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|middle_finger)[a-zA-Z0-9_+-]*:/gi, category: 'profanity', root: '이모지코드' },
+  { pattern: /(?:https?:\/\/\S+\/|\/)?[a-zA-Z0-9_.-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|middle[_-]?finger|sibal|sex|porn)[a-zA-Z0-9_.-]*\.(?:png|jpe?g|gif|webp|mp4|mov)(?:\?\S*)?/gi, category: 'profanity', root: '첨부파일/이미지' }
+];
+
 const MULTI_CHAR_REPLACEMENTS = [
   [/_\s*[ㅣ|1!Il/\\]\s*_/g, '뻐큐'],
   [/[\/／][\\＼]/g, '시'],
@@ -150,18 +162,6 @@ function stripInvisibleAndMarks(str) {
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E\uFE0E\uFE0F\u20E3\u034F]/g, '')
     .replace(/[\u0300-\u036F]/g, '');
 }
-
-const EMOJI_AND_SYMBOL_SEEDS = [
-  { pattern: /🖕|凸|:middle_finger(?=_tone\d)?:|:fu:/gi, category: 'profanity', root: '뻐큐' },
-  { pattern: /👉\s*👌|👉\s*🕳️?|:ok_hand:\s*:point_right:|:point_right:\s*:ok_hand:/gi, category: 'sexual', root: '섹스' },
-  { pattern: /🍆|:eggplant:/gi, category: 'sexual', root: '자지' },
-  { pattern: /🍑|:peach:/gi, category: 'sexual', root: '보지' },
-  { pattern: /💦|:sweat_drops:/gi, category: 'sexual', root: '정액' },
-  { pattern: /卐|卍/g, category: 'hate', root: '나치' },
-  { pattern: /<a?:[a-zA-Z0-9_]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|sibal|byungsin)[a-zA-Z0-9_]*:\d+>/gi, category: 'profanity', root: '커스텀이모지' },
-  { pattern: /:[a-zA-Z0-9_+-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|sex|porn|nazi|middle_finger)[a-zA-Z0-9_+-]*:/gi, category: 'profanity', root: '이모지코드' },
-  { pattern: /(?:https?:\/\/\S+\/|\/)?[a-zA-Z0-9_.-]*(?:fuck|shit|bitch|dick|cock|pussy|cunt|middle[_-]?finger|sibal|sex|porn)[a-zA-Z0-9_.-]*\.(?:png|jpe?g|gif|webp|mp4|mov)(?:\?\S*)?/gi, category: 'profanity', root: '첨부파일/이미지' }
-];
 
 function stripEmojiCodes(str) {
   if (!str.includes(':')) return str;
@@ -397,22 +397,6 @@ function convertMixedHangulQwerty(str) {
     .replace(/([a-zA-Z]{2,4})([가-힣ㄱ-ㅎㅏ-ㅣ])/g, (_, en, kr) => qwertyToJamo(en) + kr);
 }
 
-function mergeSeparatedSingleTokens(tokens, isTargetToken) {
-  const merged = [];
-  let buf = '';
-  for (let i = 0; i < tokens.length; i++) {
-    const tok = tokens[i];
-    if (tok.length === 1 && isTargetToken(tok)) {
-      buf += tok;
-    } else {
-      if (buf.length >= 2) merged.push(buf);
-      buf = '';
-    }
-  }
-  if (buf.length >= 2) merged.push(buf);
-  return merged;
-}
-
 function extractTokenSpans(text, regex) {
   const spans = [];
   regex.lastIndex = 0;
@@ -421,6 +405,60 @@ function extractTokenSpans(text, regex) {
     spans.push({ token: m[0], start: m.index, end: m.index + m[0].length });
   }
   return spans;
+}
+
+function collectSeparatedSingleSpans(tokenSpans, isTargetToken, transformFn = null) {
+  const results = [];
+  let buf = '';
+  let start = -1;
+  let end = -1;
+
+  for (let i = 0; i < tokenSpans.length; i++) {
+    const item = tokenSpans[i];
+    if (item.token.length === 1 && isTargetToken(item.token)) {
+      if (!buf) start = item.start;
+      buf += item.token;
+      end = item.end;
+    } else {
+      if (buf.length >= 2) {
+        const word = transformFn ? transformFn(buf) : buf;
+        results.push({ word, start, end });
+      }
+      buf = '';
+      start = -1;
+      end = -1;
+    }
+  }
+  if (buf.length >= 2) {
+    const word = transformFn ? transformFn(buf) : buf;
+    results.push({ word, start, end });
+  }
+  return results;
+}
+
+function mapNormalizedSpanToSafeText(safeText, normStart, normEnd) {
+  const rawTokens = extractTokenSpans(safeText, /[^\s]+/g);
+  if (rawTokens.length === 0) return null;
+  let cursor = 0;
+  let mappedStart = null;
+  let mappedEnd = null;
+  for (let i = 0; i < rawTokens.length; i++) {
+    const t = rawTokens[i];
+    const tStart = cursor;
+    const tEnd = cursor + t.token.length;
+    if (mappedStart === null && normStart < tEnd) {
+      mappedStart = t.start + Math.max(0, normStart - tStart);
+    }
+    if (normEnd <= tEnd) {
+      mappedEnd = t.start + Math.max(1, normEnd - tStart);
+      break;
+    }
+    cursor = tEnd + 1;
+  }
+  if (mappedStart !== null && mappedEnd !== null && mappedEnd > mappedStart) {
+    return { start: mappedStart, end: Math.min(safeText.length, mappedEnd) };
+  }
+  return null;
 }
 
 function createTextViews(rawText, preStrippedUrls = false) {
@@ -443,25 +481,47 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const visualMapped = applyCharMap(mixedConverted, KR_VISUAL_MAP).toLowerCase();
   const krMapped = composeCompatibilityJamo(visualMapped);
 
-  const rawKrTokens = krMapped
-    .replace(/[^a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ\s]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
+  const rawKrTokenSpans = extractTokenSpans(krMapped, /[a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ]+/g);
+  const rawKrTokens = rawKrTokenSpans.map((s) => s.token);
+  const mergedSingleKrEntries = collectSeparatedSingleSpans(
+    rawKrTokenSpans,
+    (t) => /^[가-힣ㄱ-ㅎㅏ-ㅣ]$/.test(t),
+    (s) => composeCompatibilityJamo(s)
+  );
 
-  const mergedSingleKr = mergeSeparatedSingleTokens(rawKrTokens, (t) => /^[가-힣ㄱ-ㅎㅏ-ㅣ]$/.test(t))
-    .map((s) => composeCompatibilityJamo(s));
+  const wordEntryMap = new Map();
+  const pushWordEntry = (word, span) => {
+    if (!word) return;
+    let entry = wordEntryMap.get(word);
+    if (!entry) {
+      entry = { word, spans: [] };
+      wordEntryMap.set(word, entry);
+    }
+    if (span) {
+      const mapped = mapNormalizedSpanToSafeText(rawStr, span.start, span.end) || span;
+      entry.spans.push(mapped);
+    }
+  };
 
-  const krWords = [...new Set([...rawKrTokens, ...mergedSingleKr])];
+  for (let i = 0; i < rawKrTokenSpans.length; i++) {
+    pushWordEntry(rawKrTokenSpans[i].token, rawKrTokenSpans[i]);
+  }
+  for (let i = 0; i < mergedSingleKrEntries.length; i++) {
+    pushWordEntry(mergedSingleKrEntries[i].word, mergedSingleKrEntries[i]);
+  }
+
+  const krWords = [...wordEntryMap.keys()];
   const krCompact = rawKrTokens.join('');
   const krNoDigits = krCompact.replace(/[0-9]/g, '');
 
-  const krWordViews = krWords.map((w) => {
+  const krWordViews = [...wordEntryMap.values()].map(({ word: w, spans }) => {
     const cleanW = w.replace(/[0-9]/g, '');
     const dec = decomposeHangul(cleanW);
     const stretchedJamo = collapseStretchedVowels(dec.jamo);
     return {
       raw: w,
       clean: cleanW,
+      spans,
       jamo: dec.jamo,
       phoneticJamo: dec.phoneticJamo,
       stretchedJamo,
@@ -475,6 +535,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const qwertyDirectHits = [];
   let qwertyJamo = '';
   let shortQwertyConsonants = '';
+  let enTokenEntries = [];
   let enTokens = [];
   let enCompact = '';
 
@@ -486,7 +547,8 @@ function createTextViews(rawText, preStrippedUrls = false) {
       const sp = qwertySpans[i];
       const hit = QWERTY_DIRECT_PROFANITY.get(sp.token.toLowerCase());
       if (hit) {
-        qwertyDirectHits.push({ ...hit, start: sp.start, end: sp.end });
+        const mapped = mapNormalizedSpanToSafeText(rawStr, sp.start, sp.end) || sp;
+        qwertyDirectHits.push({ ...hit, start: mapped.start, end: mapped.end });
       }
     }
 
@@ -502,14 +564,28 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const enLower = camelSplit.toLowerCase();
     const enLeet = applyCharMap(enLower, EN_LEET_MAP);
 
-    const baseEnTokens = enLower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
-    const leetEnTokens = enLeet.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
-    const mergedSingleEn = mergeSeparatedSingleTokens(leetEnTokens, (t) => /^[a-z]$/.test(t));
-    const singleCharCollapsedEn = enLeet
-      .replace(/(?:^|\s)[a-z](?:\s+[a-z])+(?=\s|$)/g, (m) => ' ' + m.replace(/\s+/g, '') + ' ')
-      .replace(/[^a-z\s]/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean);
+    const enEntryMap = new Map();
+    const addEnEntry = (tok, span) => {
+      if (!tok) return;
+      let entry = enEntryMap.get(tok);
+      if (!entry) {
+        entry = { token: tok, spans: [] };
+        enEntryMap.set(tok, entry);
+      }
+      if (span) {
+        const mapped = mapNormalizedSpanToSafeText(rawStr, span.start, span.end) || span;
+        entry.spans.push(mapped);
+      }
+    };
+
+    const baseEnSpans = extractTokenSpans(enLower, /[a-z0-9]+/g);
+    for (const sp of baseEnSpans) addEnEntry(sp.token, sp);
+
+    const leetEnSpans = extractTokenSpans(enLeet, /[a-z]+/g);
+    for (const sp of leetEnSpans) addEnEntry(sp.token, sp);
+
+    const mergedSingleEn = collectSeparatedSingleSpans(leetEnSpans, (t) => /^[a-z]$/.test(t));
+    for (const m of mergedSingleEn) addEnEntry(m.word, m);
 
     const mixedEnJamoReplaced = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(normalized)
       ? normalized
@@ -519,15 +595,13 @@ function createTextViews(rawText, preStrippedUrls = false) {
           .toLowerCase()
       : '';
 
-    enTokens = [
-      ...new Set([
-        ...baseEnTokens,
-        ...leetEnTokens,
-        ...mergedSingleEn,
-        ...singleCharCollapsedEn,
-        ...(mixedEnJamoReplaced ? mixedEnJamoReplaced.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean) : [])
-      ])
-    ];
+    if (mixedEnJamoReplaced) {
+      const mixedSpans = extractTokenSpans(mixedEnJamoReplaced, /[a-z]+/g);
+      for (const sp of mixedSpans) addEnEntry(sp.token, sp);
+    }
+
+    enTokenEntries = [...enEntryMap.values()];
+    enTokens = [...enEntryMap.keys()];
     enCompact = enLeet.replace(/[^a-z]/g, '');
   }
 
@@ -553,6 +627,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
     krNoDigits,
     qwertyJamo,
     qwertyConsonants: shortQwertyConsonants,
+    enTokenEntries,
     enTokens,
     enCompact,
     intlTokens,

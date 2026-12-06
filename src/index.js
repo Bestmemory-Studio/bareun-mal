@@ -1,17 +1,38 @@
-const fs = require('fs');
-const path = require('path');
 const { buildIndex, evaluateText, sanitizeText } = require('./engine');
+const koDict = require('./generated/dict-ko.json');
+
+let enDictCache = null;
+let intlDictCache = null;
+
+function getEnDict() {
+  if (!enDictCache) {
+    enDictCache = require('./generated/dict-en.json');
+  }
+  return enDictCache;
+}
+
+function getIntlDict() {
+  if (!intlDictCache) {
+    intlDictCache = require('./generated/dict-intl.json');
+  }
+  return intlDictCache;
+}
 
 const DEFAULT_CATEGORIES = [
   'profanity', 'slang', 'sexual', 'hate', 'english',
   'japanese', 'chinese', 'russian', 'spanish', 'french', 'german', 'portuguese'
 ];
 
+const KO_CATEGORIES = new Set(['profanity', 'slang', 'sexual', 'hate']);
+const INTL_CATEGORIES = ['japanese', 'chinese', 'russian', 'spanish', 'french', 'german', 'portuguese'];
+
 const PRESET_CATEGORIES = {
   full: DEFAULT_CATEGORIES,
   'ko-en': ['profanity', 'slang', 'sexual', 'hate', 'english'],
   'ko-only': ['profanity', 'slang', 'sexual', 'hate']
 };
+
+const SHARED_INDEX_CACHE = new Map();
 
 class bareunMal {
   constructor(options = {}) {
@@ -20,17 +41,56 @@ class bareunMal {
     const categoryOption = options.enabledCategories || options.categories || presetList;
     this.enabledCategories = new Set(categoryOption);
 
-    const dictPath = options.dictionaryPath || path.join(__dirname, 'generated', 'expanded-dict.json');
-    const loaded = this._loadDictionaryFile(dictPath);
+    const hasCustomWords = Boolean(options.customWords && Object.keys(options.customWords).length > 0);
+    const hasCustomExceptions = Array.isArray(options.exceptions) && options.exceptions.length > 0;
+    this._isDefaultConfig = !hasCustomWords && !hasCustomExceptions && !options.dictionary;
+
+    const cacheKey = [...this.enabledCategories].sort().join(',');
+
+    if (this._isDefaultConfig && SHARED_INDEX_CACHE.has(cacheKey)) {
+      this.dictionary = null;
+      this.exceptions = null;
+      this.index = SHARED_INDEX_CACHE.get(cacheKey);
+      return;
+    }
+
+    this._initDictionaries(options);
+    this._rebuildIndex();
+
+    if (this._isDefaultConfig) {
+      SHARED_INDEX_CACHE.set(cacheKey, this.index);
+    }
+  }
+
+  _initDictionaries(options = {}) {
+    const customDict = options.dictionary || null;
+    const needEn = this.enabledCategories.has('english');
+    const needIntl = INTL_CATEGORIES.some((c) => this.enabledCategories.has(c));
+
+    const enSource = customDict || (needEn ? getEnDict() : {});
+    const intlSource = customDict || (needIntl ? getIntlDict() : {});
 
     this.dictionary = {};
     for (const cat of DEFAULT_CATEGORIES) {
-      this.dictionary[cat] = this.enabledCategories.has(cat)
-        ? [...(loaded.dictionary[cat] || [])]
-        : [];
+      if (!this.enabledCategories.has(cat)) {
+        this.dictionary[cat] = [];
+        continue;
+      }
+      if (customDict && Array.isArray(customDict[cat])) {
+        this.dictionary[cat] = [...customDict[cat]];
+      } else if (KO_CATEGORIES.has(cat)) {
+        this.dictionary[cat] = [...(koDict[cat] || [])];
+      } else if (cat === 'english') {
+        this.dictionary[cat] = [...(enSource.english || [])];
+      } else {
+        this.dictionary[cat] = [...(intlSource[cat] || [])];
+      }
     }
 
-    this.exceptions = new Set(loaded.exceptions || []);
+    const baseExceptions = customDict && Array.isArray(customDict.exceptions)
+      ? customDict.exceptions
+      : (koDict.exceptions || []);
+    this.exceptions = new Set(baseExceptions);
 
     if (options.customWords) {
       for (const [cat, words] of Object.entries(options.customWords)) {
@@ -44,16 +104,12 @@ class bareunMal {
         this.exceptions.add(ex);
       }
     }
-
-    this._rebuildIndex();
   }
 
-  _loadDictionaryFile(dictPath) {
-    if (!fs.existsSync(dictPath)) {
-      throw new Error(`Dictionary file not found at ${dictPath}. Run "npm run build:dict" first.`);
+  _ensureMutableDictionary() {
+    if (!this.dictionary) {
+      this._initDictionaries();
     }
-    const raw = fs.readFileSync(dictPath, 'utf8');
-    return JSON.parse(raw);
   }
 
   _rebuildIndex() {
@@ -61,6 +117,7 @@ class bareunMal {
   }
 
   addWords(category, words = []) {
+    this._ensureMutableDictionary();
     if (!this.dictionary[category]) {
       this.dictionary[category] = [];
     }
@@ -69,6 +126,7 @@ class bareunMal {
   }
 
   addExceptions(words = []) {
+    this._ensureMutableDictionary();
     for (const w of words) {
       this.exceptions.add(w);
     }
@@ -131,3 +189,4 @@ class bareunMal {
 }
 
 module.exports = bareunMal;
+module.exports.default = bareunMal;

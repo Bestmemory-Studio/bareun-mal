@@ -291,7 +291,7 @@ function buildIndex(dictionary, exceptions = new Set()) {
   }
 
   for (const [category, words] of Object.entries(dictionary)) {
-    if (!Array.isArray(words)) continue;
+    if (!Array.isArray(words) || words.length === 0) continue;
 
     for (let i = 0; i < words.length; i++) {
       const word = String(words[i] || '').trim().toLowerCase();
@@ -430,6 +430,21 @@ function collectRegexSpans(text, regex, groupIdx = 0) {
   return spans;
 }
 
+function sliceViewSpans(viewSpans, subStart, subEnd, totalLen) {
+  if (!Array.isArray(viewSpans) || viewSpans.length === 0) return [];
+  const out = [];
+  for (let i = 0; i < viewSpans.length; i++) {
+    const sp = viewSpans[i];
+    const spanLen = sp.end - sp.start;
+    if (spanLen === totalLen && subEnd <= totalLen) {
+      out.push({ start: sp.start + subStart, end: sp.start + subEnd });
+    } else {
+      out.push({ start: sp.start, end: sp.end });
+    }
+  }
+  return out;
+}
+
 function evaluateText(rawText, index, enabledCategories) {
   const rawStr = String(rawText || '');
   if (!rawStr.trim()) {
@@ -447,7 +462,12 @@ function evaluateText(rawText, index, enabledCategories) {
 
   const addSpan = (start, end, category, root) => {
     if (typeof start === 'number' && typeof end === 'number' && end > start) {
-      spans.push({ start, end, category, root });
+      spans.push({
+        start: Math.max(0, start),
+        end: Math.min(rawStr.length, end),
+        category,
+        root
+      });
     }
   };
 
@@ -541,7 +561,8 @@ function evaluateText(rawText, index, enabledCategories) {
     const found = [];
     if (!targetWord) return found;
     let pos = 0;
-    while ((pos = safeText.toLowerCase().indexOf(targetWord, pos)) !== -1) {
+    const lowerSafe = safeText.toLowerCase();
+    while ((pos = lowerSafe.indexOf(targetWord, pos)) !== -1) {
       found.push({ start: pos + subStart, end: pos + subEnd });
       pos += targetWord.length;
     }
@@ -552,39 +573,40 @@ function evaluateText(rawText, index, enabledCategories) {
     const wv = views.krWordViews[i];
     searchTrie(index.koreanExactTrie, wv.raw, (item, startIdx, endIdx) => {
       if (!isTokenMatchValid(item, startIdx, endIdx, wv.raw)) return;
-      const wordSpans = findWordSpansInSafeText(wv.raw, startIdx, endIdx);
+      const mappedSpans = sliceViewSpans(wv.spans, startIdx, endIdx, wv.raw.length);
+      const wordSpans = mappedSpans.length > 0 ? mappedSpans : findWordSpansInSafeText(wv.raw, startIdx, endIdx);
       recordHit(item.category, item.root, 'exact', 1.0, wordSpans);
     });
 
     if (wv.clean !== wv.raw) {
       searchTrie(index.koreanExactTrie, wv.clean, (item, startIdx, endIdx) => {
         if (!isTokenMatchValid(item, startIdx, endIdx, wv.clean)) return;
-        const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+        const wordSpans = wv.spans.length > 0 ? wv.spans : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
         recordHit(item.category, item.root, 'exact', 1.0, wordSpans);
       });
     }
 
     if (wv.jamo.length >= 4) {
       searchTrie(index.koreanJamoTrie, wv.jamo, (item) => {
-        const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+        const wordSpans = wv.spans.length > 0 ? wv.spans : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
         recordHit(item.category, item.root, 'jamo', 0.95, wordSpans);
       }, true);
 
       if (wv.phoneticJamo.length >= 6) {
         searchTrie(index.koreanPhoneticTrie, wv.phoneticJamo, (item) => {
-          const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+          const wordSpans = wv.spans.length > 0 ? wv.spans : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
           recordHit(item.category, item.root, 'phonetic', 0.9, wordSpans);
         }, true);
       }
 
       if (wv.stretchedJamo !== wv.jamo) {
         searchTrie(index.koreanJamoTrie, wv.stretchedJamo, (item) => {
-          const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+          const wordSpans = wv.spans.length > 0 ? wv.spans : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
           recordHit(item.category, item.root, 'jamo', 0.95, wordSpans);
         }, true);
         if (wv.stretchedPhoneticJamo.length >= 6) {
           searchTrie(index.koreanPhoneticTrie, wv.stretchedPhoneticJamo, (item) => {
-            const wordSpans = findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+            const wordSpans = wv.spans.length > 0 ? wv.spans : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
             recordHit(item.category, item.root, 'phonetic', 0.9, wordSpans);
           }, true);
         }
@@ -593,7 +615,8 @@ function evaluateText(rawText, index, enabledCategories) {
 
     if (wv.consonants) {
       searchTrie(index.koreanChosungTrie, wv.consonants, (item, sIdx, eIdx) => {
-        const wordSpans = findWordSpansInSafeText(wv.raw, sIdx, eIdx);
+        const mappedSpans = sliceViewSpans(wv.spans, sIdx, eIdx, wv.consonants.length);
+        const wordSpans = mappedSpans.length > 0 ? mappedSpans : findWordSpansInSafeText(wv.raw, sIdx, eIdx);
         recordHit(item.category, item.root, 'chosung', 0.88, wordSpans);
       });
     }
@@ -636,17 +659,19 @@ function evaluateText(rawText, index, enabledCategories) {
     }
   }
 
-  if (enabledCategories.has('english') && views.enTokens.length > 0) {
-    for (let i = 0; i < views.enTokens.length; i++) {
-      const token = views.enTokens[i];
+  if (enabledCategories.has('english') && views.enTokenEntries.length > 0) {
+    for (let i = 0; i < views.enTokenEntries.length; i++) {
+      const entry = views.enTokenEntries[i];
+      const token = entry.token;
       const matched = index.englishSet.get(token);
       if (matched) {
-        const eSpans = findWordSpansInSafeText(token, 0, token.length);
+        const eSpans = entry.spans.length > 0 ? entry.spans : findWordSpansInSafeText(token, 0, token.length);
         recordHit('english', matched.root, 'word', 1.0, eSpans);
       }
       if (token.length >= 4) {
         searchTrie(index.englishSubstringTrie, token, (item, sIdx, eIdx) => {
-          const eSpans = findWordSpansInSafeText(token, sIdx, eIdx);
+          const mapped = sliceViewSpans(entry.spans, sIdx, eIdx, token.length);
+          const eSpans = mapped.length > 0 ? mapped : findWordSpansInSafeText(token, sIdx, eIdx);
           recordHit('english', item.root, 'embedded', 0.9, eSpans);
         }, false);
       }
