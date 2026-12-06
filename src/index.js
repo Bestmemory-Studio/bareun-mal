@@ -33,8 +33,11 @@ const PRESET_CATEGORIES = {
 };
 
 const SHARED_INDEX_CACHE = new Map();
-const FILLER_RE = /(?<=[가-힣])(?:[ㅋㅎㅠㅜㅡㅣ|]+|[a-z]+)(?=[가-힣])/gi;
-const FILLER_SPAN_RE = /(?<=[가-힣])(?:[ㅋㅎㅠㅜㅡㅣ|]+|[a-z]+)(?=[가-힣])/gi;
+// 한글 사이에 끼워 넣은 자모·영문(필러). 필러 양옆의 공백(최대 2칸)도 함께 걷어낸다. (시ㅇ발, 시 ㅡ 발)
+const FILLER_SPAN_RE = /(?<=[가-힣])[ \t]{0,2}(?:[ㄱ-ㅎㅏ-ㅣ|]+|[a-z]+)[ \t]{0,2}(?=[가-힣])/gi;
+// 욕설 두 글자 사이에 한글 한 글자를 끼운 단독 낱말(시가발, 병아신). 오탐을 막기 위해 아래 목록의 욕설에만 적용한다.
+const SYLLABLE_FILLER_RE = /(?<![가-힣])([시씨병븅지등존졸염])([가나다라마바사아자차카타파하이오으를은의])([발벌팔빨신랄나라병])(?![가-힣])/g;
+const SYLLABLE_FILLER_CORES = new Set(['시발', '씨발', '시벌', '씨벌', '시팔', '씨팔', '시빨', '씨빨', '병신', '븅신', '지랄', '등신', '존나', '졸라', '염병']);
 
 class bareunMal {
   constructor(options = {}) {
@@ -208,17 +211,18 @@ class bareunMal {
     const source = String(text || '');
     const indexMap = [];
     let stripped = '';
-    FILLER_SPAN_RE.lastIndex = 0;
-    let lastIdx = 0;
+    const removed = new Uint8Array(source.length);
     let m;
+    FILLER_SPAN_RE.lastIndex = 0;
     while ((m = FILLER_SPAN_RE.exec(source)) !== null) {
-      for (let i = lastIdx; i < m.index; i++) {
-        indexMap.push(i);
-        stripped += source[i];
-      }
-      lastIdx = m.index + m[0].length;
+      removed.fill(1, m.index, m.index + m[0].length);
     }
-    for (let i = lastIdx; i < source.length; i++) {
+    SYLLABLE_FILLER_RE.lastIndex = 0;
+    while ((m = SYLLABLE_FILLER_RE.exec(source)) !== null) {
+      if (SYLLABLE_FILLER_CORES.has(m[1] + m[3])) removed[m.index + 1] = 1;
+    }
+    for (let i = 0; i < source.length; i++) {
+      if (removed[i]) continue;
       indexMap.push(i);
       stripped += source[i];
     }
