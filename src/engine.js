@@ -1,4 +1,4 @@
-const { decomposeHangul, createTextViews } = require('./normalizer');
+const { decomposeHangul, createTextViews, foldLookalikes } = require('./normalizer');
 
 const CATEGORY_WEIGHTS = {
   profanity: 0.92,
@@ -114,13 +114,13 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'english', root: 'fuck', pattern: /f+[\s*._-]*[u*._-]+[\s*._-]*c+[\s*._-]*k+(?:[\s*._-]*e+[\s*._-]*r+s?)?/gi },
   { category: 'english', root: 'motherfucker', pattern: /m+[\s*._-]*o+[\s*._-]*t+[\s*._-]*h+[\s*._-]*e+[\s*._-]*r+[\s*._-]*f+[\s*._-]*[u*._-]+[\s*._-]*c+[\s*._-]*k+(?:[\s*._-]*e+[\s*._-]*r+s?)?/gi },
   { category: 'english', root: 'bitch', pattern: /\bb[\s*._-]*[i!1*._-]+[\s*._-]*t[\s*._-]*c[\s*._-]*h\b/gi },
-  { category: 'english', root: 'shit', pattern: /[$s5§][\s*._-]*h[\s*._-]*[i!1*._-]+[\s*._-]*t\b/gi },
+  { category: 'english', root: 'shit', pattern: /(?<![a-zA-Z0-9])[$s5§][\s*._-]*h[\s*._-]*[i!1*._-]+[\s*._-]*t\b/gi },
   { category: 'english', root: 'pussy', pattern: /\bp[\s*._-]*[u*._-]+[\s*._-]*[$s5§][\s*._-]*[$s5§][\s*._-]*y\b/gi },
   { category: 'english', root: 'cunt', pattern: /\bc[\s*._-]*[u*._-]+[\s*._-]*n[\s*._-]*t\b/gi },
-  { category: 'sexual', root: 'sex', pattern: /(?:^|[^a-zA-Z0-9_])[$s5§]+[\s*._-]*[e3€є*._-σΣ]+[\s*._-]*x+(?:y)?(?=$|[^a-zA-Z0-9_])/gi },
+  { category: 'sexual', root: 'sex', pattern: /(?<![a-zA-Z0-9_])[$s5§]+[\s*._-]*[e3€є*._\-σΣ]+[\s*._-]*x+(?:y)?(?![a-zA-Z0-9_])/gi },
   { category: 'profanity', root: '시발', pattern: /人\s*[丨|lI]?\s*[廿艹ㅂ]?\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]/g },
   { category: 'profanity', root: '초성비속어', pattern: /丕?\s*刀\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]?\s*[卜ㅏㅓ]?\s*人\s*[丨|lI]?\s*[廿艹ㅂ]?\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]?\s*[卜ㅏㅓ]?\s*口\s*[卜ㅏㅓ]?/g },
-  { category: 'profanity', root: '애미', pattern: /(?:^|[^a-zA-Z0-9가-힣])(?:L\s*[I1!|lㅣ]\s*[O0ㅇ]\s*H|[ㄴL]\s*[ㅣI1!|l]\s*[애O0ㅇH]+)\s*(?:미|ㅁ\s*ㅣ|ㅁ)(?=$|[^a-zA-Z0-9가-힣])/gi },
+  { category: 'profanity', root: '애미', pattern: /(?<![a-zA-Z0-9가-힣])(?:L\s*[I1!|lㅣ]\s*[O0ㅇ]\s*H|[ㄴL]\s*[ㅣI1!|l]\s*[애O0ㅇH]+)\s*(?:미|ㅁ\s*ㅣ|ㅁ)(?![a-zA-Z0-9가-힣])/gi },
   { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
   { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?(?:발|빨|팔|봘)|시(?:ㅂ|1|8)(?:$|[^가-힣0-9]))/g },
   { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*(?:발|빨|팔)|\bsi\s*bal\b|시\s*bal\b/gi },
@@ -540,9 +540,10 @@ function evaluateText(rawText, index, enabledCategories) {
     };
   }
 
-  const urlStripped = rawStr.includes('http') || rawStr.includes('www.')
-    ? rawStr.replace(/(?:https?:\/\/|www\.)(?=[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})[a-zA-Z0-9./?&=_%-]+/gi, (m) => ' '.repeat(m.length))
-    : rawStr;
+  const foldedRaw = foldLookalikes(rawStr);
+  const urlStripped = foldedRaw.includes('http') || foldedRaw.includes('www.')
+    ? foldedRaw.replace(/(?:https?:\/\/|www\.)(?=[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})[a-zA-Z0-9./?&=_%-]+/gi, (m) => ' '.repeat(m.length))
+    : foldedRaw;
   const safeText = maskExceptions(urlStripped, index.exceptionEntries || []);
   const views = createTextViews(safeText, true);
   const hits = [];
@@ -611,12 +612,12 @@ function evaluateText(rawText, index, enabledCategories) {
     recordHit(revHit.category, revHit.root, 'reversed', 0.95, [{ start: idx, end: idx + trimmedRaw.length }]);
   }
 
-  const dumbSpans = collectRegexSpans(rawStr, /dumb\s*ass/gi);
+  const dumbSpans = collectRegexSpans(foldedRaw, /dumb\s*ass/gi);
   if (dumbSpans.length > 0) {
     recordHit('english', 'dumbass', 'bypass', 1.0, dumbSpans);
   }
 
-  const bitchBypassSpans = collectRegexSpans(rawStr, /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi);
+  const bitchBypassSpans = collectRegexSpans(foldedRaw, /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi);
   if (bitchBypassSpans.length > 0) {
     recordHit('english', 'bitch', 'bypass', 1.0, bitchBypassSpans);
   }

@@ -85,6 +85,8 @@ const EMOJI_AND_SYMBOL_SEEDS = [
 ];
 
 const MULTI_CHAR_REPLACEMENTS = [
+  [/(?<![A-Za-z])L[Il1|]\s*OH(?![A-Za-z])\s*(?=[가-힣])/gi, '니애'],
+  [/(?<![A-Za-z])L[Il1|](?=[애에])/g, '니'],
   [/([ㄱ-ㅎ])H(?![a-zA-Z])/g, '$1ㅐ'],
   [/([ㄲㄸㅃㅆㅉ])[\\|](?![\\|])/g, '$1ㅣ'],
   [/_\s*[ㅣ|1!Il/\\]\s*_/g, '뻐큐'],
@@ -122,11 +124,15 @@ const UNICODE_STYLIZED_MAP = {
 const CYRILLIC_LOOKALIKE_MAP = {
   'і': 'i', 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x',
   'І': 'i', 'А': 'a', 'Е': 'e', 'О': 'o', 'Р': 'p', 'С': 'c', 'У': 'y', 'Х': 'x',
-  'Σ': 'e', 'σ': 'e', 'ε': 'e', 'Ε': 'e', 'α': 'a', 'Α': 'a', 'ο': 'o', 'Ο': 'o',
-  'ι': 'i', 'Ι': 'i', 'υ': 'u', 'Υ': 'u', 'κ': 'k', 'Κ': 'k', 'ν': 'v', 'Ν': 'n',
-  'τ': 't', 'Τ': 't', 'ρ': 'p', 'Ρ': 'p', 'χ': 'x', 'Χ': 'x',
-  'є': 'e', 'Є': 'e', 'ѕ': 's', 'Ѕ': 's', 'ј': 'j', 'Ј': 'j', 'ԁ': 'd', 'Ԁ': 'd',
-  'ɡ': 'g', 'ɩ': 'i', 'Ɩ': 'i', 'ı': 'i', 'İ': 'i', 'ℓ': 'l', 'ℐ': 'i', 'ℒ': 'l'
+  'ѕ': 's', 'Ѕ': 's', 'ј': 'j', 'Ј': 'j', 'һ': 'h', 'Һ': 'h', 'к': 'k', 'К': 'k',
+  'м': 'm', 'М': 'm', 'н': 'h', 'Н': 'h', 'т': 't', 'Т': 't', 'в': 'b', 'В': 'b',
+  'ё': 'e', 'Ё': 'e', 'ԁ': 'd', 'ԛ': 'q', 'ԝ': 'w', 'ѵ': 'v', 'ӏ': 'i', 'Ӏ': 'i', 'ѡ': 'w',
+  // 그리스 문자 (Σ는 E처럼 보여서 e로 읽는다)
+  'Α': 'a', 'Β': 'b', 'Ε': 'e', 'Ζ': 'z', 'Η': 'h', 'Ι': 'i', 'Κ': 'k', 'Μ': 'm',
+  'Ν': 'n', 'Ο': 'o', 'Ρ': 'p', 'Τ': 't', 'Υ': 'y', 'Χ': 'x', 'Σ': 'e', 'σ': 'e',
+  'α': 'a', 'β': 'b', 'ε': 'e', 'ι': 'i', 'κ': 'k', 'ο': 'o', 'ρ': 'p', 'τ': 't',
+  'υ': 'u', 'χ': 'x', 'ν': 'v', 'ϲ': 'c', 'Ϲ': 'c', 'ƒ': 'f', 'Ϝ': 'f', 'ı': 'i',
+  'є': 'e', 'Є': 'e', 'Ԁ': 'd', 'ɡ': 'g', 'ɩ': 'i', 'Ɩ': 'i', 'İ': 'i', 'ℓ': 'l', 'ℐ': 'i', 'ℒ': 'l'
 };
 
 const KR_VISUAL_MAP = {
@@ -141,9 +147,21 @@ const KR_VISUAL_MAP = {
   '之': 'ㅈ', '大': 'ㅊ',
   '卜': 'ㅏ',
   '丨': 'ㅣ', '⼁': 'ㅣ', '|': 'ㅣ', '!': 'ㅣ', 'I': 'ㅣ', 'l': 'ㅣ', '¦': 'ㅣ', '｜': 'ㅣ',
-  '0': 'ㅇ', 'O': 'ㅇ', 'o': 'ㅇ', '囗': 'ㅇ', '◯': 'ㅇ', '○': 'ㅇ', '●': 'ㅇ', '◎': 'ㅇ', '⭕': 'ㅇ',
+  '0': 'ㅇ', 'O': 'ㅇ', 'o': 'ㅇ', '囗': 'ㅇ', '◯': 'ㅇ', '○': 'ㅇ', '●': 'ㅇ', '◎': 'ㅇ', '⭕': 'ㅇ'
+};
+
+// 영문 대문자를 한글 자모 모양으로 읽는 규칙. 한글/자모/한자 모양 글자에 붙어 있을 때만 적용한다.
+// (AV, UV, NAVER, HAVE 같은 영어 대문자 단어가 오탐되지 않도록)
+const KR_VISUAL_UPPER_MAP = {
   'L': 'ㄴ', 'H': 'ㅐ', 'E': 'ㅌ', 'A': 'ㅂ', 'M': 'ㅁ', 'U': 'ㅂ', 'V': 'ㅅ', 'T': 'ㅜ', 'Y': 'ㅛ', 'Z': 'ㄹ', 'S': 'ㄹ'
 };
+const KR_VISUAL_UPPER_CONTEXT_RE = /(?<=[가-힣ㄱ-ㅎㅏ-ㅣ丨卜人入廿甘艹己乙口刀丕工][ \t]{0,2})[A-Z]+|[A-Z]+(?=[ \t]{0,2}[가-힣ㄱ-ㅎㅏ-ㅣ丨卜人入廿甘艹己乙口刀丕工])/g;
+
+function applyKrVisualMap(str) {
+  const base = applyCharMap(str, KR_VISUAL_MAP);
+  if (!/[A-Z]/.test(base)) return base;
+  return base.replace(KR_VISUAL_UPPER_CONTEXT_RE, (m) => applyCharMap(m, KR_VISUAL_UPPER_MAP));
+}
 
 const EN_LEET_MAP = {
   '@': 'a', '4': 'a', 'α': 'a',
@@ -316,11 +334,13 @@ function toPhoneticJamo(jamoStr) {
   return out;
 }
 
-function composeCompatibilityJamo(str) {
+function composeCompatibilityJamo(str, trace) {
   if (!/[ㄱ-ㅎ]/.test(str)) return str;
   const chars = [...str];
   let out = '';
   let i = 0;
+  let unitPos = 0;
+  const unitLen = (a, b) => { let n = 0; for (let k = a; k < b; k++) n += chars[k].length; return n; };
 
   while (i < chars.length) {
     const c1 = chars[i];
@@ -352,12 +372,15 @@ function composeCompatibilityJamo(str) {
           }
         }
         out += String.fromCharCode(0xac00 + choIdx * 588 + jungIdx * 28 + jongIdx);
+        if (trace) { const ul = unitLen(i, i + step); trace.push([unitPos, ul]); unitPos += ul; }
         i += step;
         continue;
       }
     }
 
     out += c1;
+    if (trace) { for (let k = 0; k < c1.length; k++) trace.push([unitPos + k, 1]); }
+    unitPos += c1.length;
     i += 1;
   }
 
@@ -505,6 +528,174 @@ function mapNormalizedSpanToSafeText(safeText, normStart, normEnd) {
   return null;
 }
 
+
+// ---- 위치 추적: 정규화 단계마다 "변환 후 글자 -> 원문 위치"를 기록해 마스킹이 어긋나지 않게 한다 ----
+function trkNew(text) {
+  const n = text.length;
+  const s = new Array(n);
+  const e = new Array(n);
+  for (let i = 0; i < n; i++) { s[i] = i; e[i] = i + 1; }
+  return { text, s, e, ok: true };
+}
+
+function trkExpand(repl, m, groups) {
+  return repl.replace(/\$(\$|\d)/g, (_, d) => (d === '$' ? '$' : (groups[Number(d) - 1] || '')));
+}
+
+function trkReplace(t, regex, repl) {
+  const src = t.text;
+  let text = '';
+  const s2 = [];
+  const e2 = [];
+  let last = 0;
+  const copy = (from, to) => {
+    for (let i = from; i < to; i++) { text += src[i]; s2.push(t.s[i]); e2.push(t.e[i]); }
+  };
+  src.replace(regex, (...args) => {
+    const m = args[0];
+    const hasGroups = typeof args[args.length - 1] === 'object';
+    const offset = args[args.length - (hasGroups ? 3 : 2)];
+    const groups = args.slice(1, args.length - (hasGroups ? 3 : 2));
+    const r = typeof repl === 'function' ? repl(...args) : trkExpand(repl, m, groups);
+    if (m.length === 0) return m;
+    copy(last, offset);
+    let pre = 0;
+    while (pre < m.length && pre < r.length && m[pre] === r[pre]) pre++;
+    let suf = 0;
+    while (suf < m.length - pre && suf < r.length - pre && m[m.length - 1 - suf] === r[r.length - 1 - suf]) suf++;
+    for (let k = 0; k < pre; k++) { text += r[k]; s2.push(t.s[offset + k]); e2.push(t.e[offset + k]); }
+    const midR = r.length - pre - suf;
+    const midMStart = offset + pre;
+    const midMEnd = offset + m.length - suf;
+    if (midR > 0) {
+      const ss = midMEnd > midMStart ? t.s[midMStart] : (pre > 0 ? t.e[offset + pre - 1] : t.s[offset]);
+      const ee = midMEnd > midMStart ? t.e[midMEnd - 1] : ss;
+      if (midR === midMEnd - midMStart) {
+        for (let k = 0; k < midR; k++) { text += r[pre + k]; s2.push(t.s[midMStart + k]); e2.push(t.e[midMStart + k]); }
+      } else {
+        for (let k = 0; k < midR; k++) { text += r[pre + k]; s2.push(ss); e2.push(ee); }
+      }
+    }
+    for (let k = 0; k < suf; k++) {
+      text += r[r.length - suf + k];
+      s2.push(t.s[offset + m.length - suf + k]);
+      e2.push(t.e[offset + m.length - suf + k]);
+    }
+    last = offset + m.length;
+    return m;
+  });
+  copy(last, src.length);
+  return { text, s: s2, e: e2, ok: t.ok };
+}
+
+function trkSame(t, newText) {
+  if (newText.length !== t.text.length) return { text: newText, s: t.s, e: t.e, ok: false };
+  return { text: newText, s: t.s, e: t.e, ok: t.ok };
+}
+
+function trkEach(t, fn) {
+  let text = '';
+  const s2 = [];
+  const e2 = [];
+  let i = 0;
+  const src = t.text;
+  while (i < src.length) {
+    const cp = src.codePointAt(i);
+    const ch = String.fromCodePoint(cp);
+    const out = fn(ch);
+    const ss = t.s[i];
+    const ee = t.e[i + ch.length - 1];
+    for (let k = 0; k < out.length; k++) { text += out[k]; s2.push(ss); e2.push(ee); }
+    i += ch.length;
+  }
+  return { text, s: s2, e: e2, ok: t.ok };
+}
+
+function trkCompose(t) {
+  const trace = [];
+  const text = composeCompatibilityJamo(t.text, trace);
+  if (text === t.text && trace.length === 0) return t;
+  const s2 = [];
+  const e2 = [];
+  for (let k = 0; k < trace.length; k++) {
+    const [u, l] = trace[k];
+    s2.push(t.s[u]);
+    e2.push(t.e[u + l - 1]);
+  }
+  return { text, s: s2, e: e2, ok: t.ok && trace.length === text.length };
+}
+
+function trkMapSpan(t, start, end) {
+  if (!t || !t.ok || start < 0 || start >= t.s.length || end <= start) return null;
+  const last = Math.min(end, t.e.length) - 1;
+  const a = t.s[start];
+  const b = t.e[last];
+  return b > a ? { start: a, end: b } : { start: a, end: a + 1 };
+}
+
+function trkBuild(rawStr, preStrippedUrls) {
+  let t = trkNew(rawStr);
+  if (t.text.includes(':')) {
+    t = trkReplace(t, /<a?:[a-zA-Z0-9_]+:\d+>/g, (m) => ' '.repeat(m.length));
+    t = trkReplace(t, /:[a-zA-Z0-9_+-]{1,32}:/g, (m) => ' '.repeat(m.length));
+  }
+  t = trkReplace(t, /[​-‏‪-‮⁠-⁯﻿­᠎︎️⃣͏]/g, '');
+  t = trkReplace(t, /[̀-ͯ]/g, '');
+  t = ASCII_FAST_REGEX.test(t.text) ? t : trkEach(t, (ch) => normalizeCompatJamoAndWidth(ch));
+  const norm = t;
+  t = trkReplace(t, /([^\s])\1{2,}/g, '$1$1');
+  if (!preStrippedUrls) {
+    t = trkReplace(t, /(?:https?:\/\/|www\.)(?=[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})[a-zA-Z0-9./?&=_%-]+/gi, (m) => ' '.repeat(m.length));
+  }
+  for (let i = 0; i < MULTI_CHAR_REPLACEMENTS.length; i++) {
+    t = trkReplace(t, MULTI_CHAR_REPLACEMENTS[i][0], MULTI_CHAR_REPLACEMENTS[i][1]);
+  }
+  const multi = t;
+  if (/\d/.test(t.text)) {
+    t = trkReplace(t, /(^|[^가-힣0-9])\d{1,2}\s*시(?=\s+(?:출발|발송|발표|시작|종료|도착|예정|부터|까지|\d{1,2}분)|$)/g, (m, p1) => p1 + ' '.repeat(m.length - p1.length));
+  }
+  if (/[a-zA-Z0-9]/.test(t.text) && /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(t.text)) {
+    t = trkReplace(t, /([가-힣])[a-zA-Z]([가-힣])/g, '$1$2');
+    t = trkReplace(t, /([가-힣ㄱ-ㅎㅏ-ㅣ])rI/g, '$1ㅐ');
+    t = trkReplace(t, /([가-힣ㄱ-ㅎㅏ-ㅣ])([rR])(?=[가-힣ㄱ-ㅎㅏ-ㅣI|1!l\s]|$)/g, '$1ㅏ');
+    t = trkReplace(t, /([가-힣ㄱ-ㅎㅏ-ㅣ])1(?=[가-힣ㄱ-ㅎㅏ-ㅣ\s]|$)/g, '$1ㅣ');
+    t = trkReplace(t, /si(?=[ㄱ-ㅎㅏ-ㅣ가-힣])/gi, '시');
+    t = trkReplace(t, /\bsi\s*bal\b/gi, '시발');
+    t = trkReplace(t, /시\s*bal\b/gi, '시발');
+    t = trkReplace(t, /(?<![a-zA-Z])([가-힣ㄱ-ㅎㅏ-ㅣ])([a-zA-Z]{2,4})(?![a-zA-Z])/g, (full, kr, en) => {
+      if (/^[I|l]+$/.test(en)) return kr + 'ㅣ'.repeat(en.length);
+      if (/^bal$/i.test(en)) return kr + '발';
+      return kr + qwertyToJamo(en);
+    });
+    t = trkReplace(t, /(?<![a-zA-Z])([a-zA-Z]{2,4})([가-힣ㄱ-ㅎㅏ-ㅣ])(?![a-zA-Z])/g, (_, en, kr) => qwertyToJamo(en) + kr);
+  }
+  t = trkSame(t, applyKrVisualMap(t.text));
+  t = trkReplace(t, /([가-힣])ㅣ([가-힣])/g, '$1$2');
+  t = trkSame(t, t.text.toLowerCase());
+  const kr = trkCompose(t);
+  return { norm, multi, kr };
+}
+
+// 영문처럼 보이는 키릴·그리스 문자, 전각·동그라미 알파벳, 스몰캡을 영문으로 바꾼다.
+// 글자 수(UTF-16 길이)가 변하지 않아서 마스킹 위치가 그대로 유지된다.
+function foldLookalikes(str) {
+  if (ASCII_FAST_REGEX.test(str)) return str;
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    const cp = ch.charCodeAt(0);
+    let r = CYRILLIC_LOOKALIKE_MAP[ch] || SMALL_CAPS_MAP[ch];
+    if (!r) {
+      if ((cp >= 0xff21 && cp <= 0xff3a) || (cp >= 0xff41 && cp <= 0xff5a) || (cp >= 0xff10 && cp <= 0xff19)) r = String.fromCharCode(cp - 0xfee0);
+      else if (cp >= 0x24b6 && cp <= 0x24cf) r = String.fromCharCode(cp - 0x24b6 + 65);
+      else if (cp >= 0x24d0 && cp <= 0x24e9) r = String.fromCharCode(cp - 0x24d0 + 97);
+      else if (cp >= 0x249c && cp <= 0x24b5) r = String.fromCharCode(cp - 0x249c + 97);
+    }
+    out += r || ch;
+  }
+  return out;
+}
+
 function createTextViews(rawText, preStrippedUrls = false) {
   const rawStr = String(rawText || '');
   const emojiHits = extractEmojiHits(rawStr);
@@ -522,10 +713,16 @@ function createTextViews(rawText, preStrippedUrls = false) {
     : multiMapped;
 
   const mixedConverted = convertMixedHangulQwerty(withoutTimeExpressions);
-  const visualMapped = applyCharMap(mixedConverted, KR_VISUAL_MAP)
+  const visualMapped = applyKrVisualMap(mixedConverted)
     .replace(/([가-힣])ㅣ([가-힣])/g, '$1$2')
     .toLowerCase();
   const krMapped = composeCompatibilityJamo(visualMapped);
+
+  const tr = trkBuild(rawStr, preStrippedUrls);
+  if (tr.kr.text !== krMapped) tr.kr.ok = false;
+  if (tr.multi.text !== multiMapped) tr.multi.ok = false;
+  if (tr.norm.text !== normalized) tr.norm.ok = false;
+  const mapSp = (T, sp) => trkMapSpan(T, sp.start, sp.end) || mapNormalizedSpanToSafeText(rawStr, sp.start, sp.end) || sp;
 
   const rawKrTokenSpans = extractTokenSpans(krMapped, /[a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ]+/g);
   const rawKrTokens = rawKrTokenSpans.map((s) => s.token);
@@ -544,7 +741,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
       wordEntryMap.set(word, entry);
     }
     if (span) {
-      const mapped = mapNormalizedSpanToSafeText(rawStr, span.start, span.end) || span;
+      const mapped = mapSp(tr.kr, span);
       entry.spans.push(mapped);
     }
   };
@@ -585,6 +782,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   });
 
   const lookalikeNormalized = applyCharMap(multiMapped, CYRILLIC_LOOKALIKE_MAP);
+  const laT = trkSame(tr.multi, lookalikeNormalized);
   const enLeetCandidate = applyCharMap(lookalikeNormalized.toLowerCase(), EN_LEET_MAP);
   const hasLatin = /[a-zA-Z]/.test(lookalikeNormalized) || /[a-z]/.test(enLeetCandidate);
   const qwertyDirectHits = [];
@@ -602,7 +800,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
       const sp = qwertySpans[i];
       const hit = QWERTY_DIRECT_PROFANITY.get(sp.token.toLowerCase());
       if (hit) {
-        const mapped = mapNormalizedSpanToSafeText(rawStr, sp.start, sp.end) || sp;
+        const mapped = mapSp(laT, sp);
         qwertyDirectHits.push({ ...hit, start: mapped.start, end: mapped.end });
       }
     }
@@ -619,11 +817,14 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const camelSplit = lookalikeNormalized
       .replace(/([a-z])([A-Z])/g, '$1 $2')
       .replace(/[_-]+/g, ' ');
+    let camelT = trkReplace(laT, /([a-z])([A-Z])/g, '$1 $2');
+    camelT = trkReplace(camelT, /[_-]+/g, ' ');
+    if (camelT.text !== camelSplit) camelT.ok = false;
     const enLower = camelSplit.toLowerCase();
     const enLeet = applyCharMap(enLower, EN_LEET_MAP);
 
     const enEntryMap = new Map();
-    const addEnEntry = (tok, span) => {
+    const addEnEntry = (tok, span, T) => {
       if (!tok) return;
       let entry = enEntryMap.get(tok);
       if (!entry) {
@@ -631,30 +832,30 @@ function createTextViews(rawText, preStrippedUrls = false) {
         enEntryMap.set(tok, entry);
       }
       if (span) {
-        const mapped = mapNormalizedSpanToSafeText(rawStr, span.start, span.end) || span;
+        const mapped = mapSp(T, span);
         entry.spans.push(mapped);
       }
     };
 
     const directSpans = extractTokenSpans(enLowerDirect, /[a-z0-9]+/g);
-    for (const sp of directSpans) addEnEntry(sp.token, sp);
+    for (const sp of directSpans) addEnEntry(sp.token, sp, laT);
 
     const directLeetSpans = extractTokenSpans(enLeetDirect, /[a-z]+/g);
-    for (const sp of directLeetSpans) addEnEntry(sp.token, sp);
+    for (const sp of directLeetSpans) addEnEntry(sp.token, sp, laT);
 
     const baseEnSpans = extractTokenSpans(enLower, /[a-z0-9]+/g);
-    for (const sp of baseEnSpans) addEnEntry(sp.token, sp);
+    for (const sp of baseEnSpans) addEnEntry(sp.token, sp, camelT);
 
     const leetEnSpans = extractTokenSpans(enLeet, /[a-z]+/g);
-    for (const sp of leetEnSpans) addEnEntry(sp.token, sp);
+    for (const sp of leetEnSpans) addEnEntry(sp.token, sp, camelT);
 
     const mergedSingleEn = collectSeparatedSingleSpans(leetEnSpans, (t) => /^[a-z]$/.test(t));
-    for (const m of mergedSingleEn) addEnEntry(m.word, m);
+    for (const m of mergedSingleEn) addEnEntry(m.word, m, camelT);
 
     const singleCharCollapsedSpans = extractTokenSpans(enLeet, /(?:^|\s)[a-z](?:\s+[a-z])+(?=\s|$)/g);
     for (const sp of singleCharCollapsedSpans) {
       const collapsedTok = sp.token.replace(/\s+/g, '');
-      addEnEntry(collapsedTok, sp);
+      addEnEntry(collapsedTok, sp, camelT);
     }
 
     const mixedEnJamoReplaced = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(normalized)
@@ -667,7 +868,8 @@ function createTextViews(rawText, preStrippedUrls = false) {
 
     if (mixedEnJamoReplaced) {
       const mixedSpans = extractTokenSpans(mixedEnJamoReplaced, /[a-z]+/g);
-      for (const sp of mixedSpans) addEnEntry(sp.token, sp);
+      const mixedT = trkSame(tr.norm, mixedEnJamoReplaced);
+      for (const sp of mixedSpans) addEnEntry(sp.token, sp, mixedT);
     }
 
     enTokenEntries = [...enEntryMap.values()];
@@ -707,6 +909,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
 }
 
 module.exports = {
+  foldLookalikes,
   decomposeHangul,
   toPhoneticJamo,
   createTextViews
