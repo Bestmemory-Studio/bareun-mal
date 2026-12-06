@@ -38,6 +38,12 @@ const SAFE_STANDALONE_CHOSUNG = new Set([
   'ㅅㅅ', 'ㄱㄱ', 'ㄴㄴ', 'ㄷㄷ', 'ㄹㅇ', 'ㅁㅊ', 'ㅂㅂ', 'ㅇㅇ', 'ㅈㅈ', 'ㅊㅊ', 'ㅋㅋ', 'ㅌㅌ', 'ㅍㅍ', 'ㅎㅎ'
 ]);
 
+// 한글이나 다른 자음에 붙어 있어도 욕설로 보는 초성. (아ㅅㅂ, ㅅㅂㅋㅋ, ㅂㅅ같네, ㅋㅋㅅㅂ)
+const STRONG_CHOSUNG = new Set([
+  'ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅄ', 'ㅅㄲ', 'ㅆㄲ', 'ㅈㄹ', 'ㅈㄴ', 'ㅈㄲ', 'ㅇㅈㄹ', 'ㄲㅈ', 'ㅆㅍ',
+  'ㅇㅁㅊ', 'ㄴㄱㅁ', 'ㄴㅇㅁ', 'ㄴㄱㅃ', 'ㄴㅇㅂ', 'ㅆㄱㅈ', 'ㅉㅂㄹ'
+]);
+
 const BOUNDARY_STRICT_ROOTS = new Set([
   '클리', '나치', '장님', '애자', '간나', '호구', '쪼다', '병맛',
   '오랄', '음부', '자지', '보지', '년', '놈', '딸', '호로', '후레', '쌍도', '홍어', '응디',
@@ -128,7 +134,8 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
   { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?(?:발|빨|팔|봘)|시(?:ㅂ|1|8)(?:$|[^가-힣0-9]))/g },
   { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*(?:발|빨|팔)|\bsi\s*bal\b|시\s*bal\b/gi },
-  { category: 'profanity', root: '초성비속어', pattern: /(?:^|[\s,.!?])(?:개|미친|이|저|그)?\s*(?:ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅅㄲ|ㅆㄲ|ㅈㄹ)\s*(?:놈|년|롬|새끼|새키|하네|하냐|같|들)?(?=$|[\s,.!?])/g },
+  { category: 'profanity', root: '초성비속어', pattern: /(?<![^\s,.!?])(?:(?:개|미친|이|저|그)\s*)?(?:ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅅㄲ|ㅆㄲ|ㅈㄹ)\s*(?:놈|년|롬|새끼|새키|하네|하냐|같|들)?(?=$|[\s,.!?])/g },
+  { category: 'profanity', root: '초성비속어', pattern: /(?<![ㄱ-ㅎㅏ-ㅣ가-힣])ㅁㅊ\s*(?:놈|년|ㄴ(?![ㄱ-ㅎ])|새끼|새키)/g },
   { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}(?:신|싄)|병(?:ㅅ|1)(?:$|[^가-힣0-9]))/g },
   { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄|뢀)|ㅈ[^가-힣\s]{0,2}(?:랄|뢀))/gi },
   { category: 'profanity', root: '좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/g },
@@ -508,12 +515,13 @@ function isTokenMatchValid(item, startIdx, endIdx, wordText) {
 }
 
 function isChosungMatchValid(sIdx, eIdx, consonants, rawWord) {
-  if (SAFE_STANDALONE_CHOSUNG.has(consonants)) return false;
+  const matched = consonants.slice(sIdx, eIdx);
+  if (SAFE_STANDALONE_CHOSUNG.has(consonants) || SAFE_STANDALONE_CHOSUNG.has(matched)) return false;
   if (consonants.length >= 4 && /^ㄱㄴㄷㄹ/.test(consonants)) return false;
-  if (sIdx === 0 && eIdx === consonants.length) {
-    return /^[ㄱ-ㅎㄲㄸㅃㅆㅉㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]+$/.test(rawWord);
-  }
-  return false;
+  // 토큰 전체가 자음으로만 이뤄졌고 그 전체가 사전 단어와 일치하면 인정한다.
+  if (sIdx === 0 && eIdx === consonants.length && /^[ㄱ-ㅎㄲㄸㅃㅆㅉㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]+$/.test(rawWord)) return true;
+  // 그 외(한글에 붙은 경우, 자음이 더 이어진 경우)는 뜻이 분명한 초성 욕설만 인정한다.
+  return STRONG_CHOSUNG.has(matched);
 }
 
 function collectRegexSpans(text, regex, groupIdx = 0) {
@@ -740,10 +748,34 @@ function evaluateText(rawText, index, enabledCategories) {
     if (wv.consonants) {
       searchTrie(index.koreanChosungTrie, wv.consonants, (item, sIdx, eIdx) => {
         if (!isChosungMatchValid(sIdx, eIdx, wv.consonants, wv.raw)) return;
-        const mappedSpans = sliceViewSpans(wv.spans, sIdx, eIdx, wv.consonants.length);
-        const wordSpans = mappedSpans.length > 0 ? mappedSpans : findWordSpansInSafeText(wv.raw, sIdx, eIdx);
+        let wordSpans;
+        if (wv.consonants.length === wv.raw.length) {
+          const mappedSpans = sliceViewSpans(wv.spans, sIdx, eIdx, wv.consonants.length);
+          wordSpans = mappedSpans.length > 0 ? mappedSpans : findWordSpansInSafeText(wv.raw, sIdx, eIdx);
+        } else {
+          // 한글에 붙은 초성(아ㅅㅂ)은 자음 순번을 원문 위치로 바꿔 그 부분만 가린다.
+          const consRaw = [];
+          for (let k = 0; k < wv.raw.length; k++) {
+            const c = wv.raw[k];
+            if (/[ㄱ-ㅎ]/.test(c)) {
+              const n = /[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/.test(c) ? 2 : 1;
+              for (let j = 0; j < n; j++) consRaw.push(k);
+            }
+          }
+          wordSpans = consRaw.length >= eIdx
+            ? findWordSpansInSafeText(wv.raw, consRaw[sIdx], consRaw[eIdx - 1] + 1)
+            : findWordSpansInSafeText(wv.raw, 0, wv.raw.length);
+        }
+        // 자음 토큰 전체가 아닌 부분 일치는, 원문에 실제 자음 글자가 있을 때만 인정한다.
+        // (영문 대문자·코드가 자음 모양으로 바뀐 뷰에서 우연히 생긴 일치를 걸러낸다)
+        const wholeToken = sIdx === 0 && eIdx === wv.consonants.length && /^[ㄱ-ㅎ]+$/.test(wv.raw);
+        if (!wholeToken) {
+          const need = eIdx - sIdx;
+          const literal = wordSpans.some((sp) => (safeText.slice(sp.start, sp.end).match(/[ㄱ-ㅎ]/g) || []).length >= need);
+          if (!literal) return;
+        }
         recordHit(item.category, item.root, 'chosung', 0.85, wordSpans);
-      }, true);
+      });
     }
   }
 
@@ -801,6 +833,15 @@ function evaluateText(rawText, index, enabledCategories) {
           recordHit('english', item.root, 'embedded', 0.9, eSpans);
         }, false);
       }
+    }
+  }
+
+  if (enabledCategories.has('english') && views.enJoinedEntries && views.enJoinedEntries.length > 0) {
+    for (let i = 0; i < views.enJoinedEntries.length; i++) {
+      const entry = views.enJoinedEntries[i];
+      if (SAFE_ENGLISH_EMBEDDED_WORDS.has(entry.token)) continue;
+      const matched = index.englishSet.get(entry.token);
+      if (matched) recordHit('english', matched.root, 'word', 1.0, entry.spans);
     }
   }
 

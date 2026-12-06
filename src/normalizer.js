@@ -135,6 +135,30 @@ const CYRILLIC_LOOKALIKE_MAP = {
   'є': 'e', 'Є': 'e', 'Ԁ': 'd', 'ɡ': 'g', 'ɩ': 'i', 'Ɩ': 'i', 'İ': 'i', 'ℓ': 'l', 'ℐ': 'i', 'ℒ': 'l'
 };
 
+// 악센트가 붙은 라틴 글자(fúck, shít), 윗첨자·아랫첨자 글자, 영문처럼 보이는 일부 글자를 기본 글자로 접는다.
+// 한 글자를 한 글자로만 바꾸므로 마스킹 위치가 변하지 않는다.
+(function extendLatinLookalikes(map) {
+  for (const [lo, hi] of [[0xc0, 0x24f], [0x1e00, 0x1eff]]) {
+    for (let cp = lo; cp <= hi; cp++) {
+      const ch = String.fromCharCode(cp);
+      if (map[ch]) continue;
+      const nfd = ch.normalize('NFD');
+      if (/^[A-Za-z][\u0300-\u036f]+$/.test(nfd)) map[ch] = nfd[0].toLowerCase();
+    }
+  }
+  const extra = {
+    'ø': 'o', 'Ø': 'o', 'đ': 'd', 'Đ': 'd', 'ð': 'd', 'ħ': 'h', 'Ħ': 'h', 'ł': 'l', 'Ł': 'l',
+    'ß': 'b', 'ƿ': 'p', 'ŋ': 'n', 'ɑ': 'a',
+    'ц': 'u', 'Ц': 'u', 'ш': 'w', 'Ш': 'w', 'я': 'r', 'Я': 'r', 'п': 'n', 'П': 'n',
+    'ω': 'w', 'Ω': 'w', 'η': 'n'
+  };
+  const sup = 'ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖ\u0000ʳˢᵗᵘᵛʷˣʸᶻ';
+  for (let i = 0; i < sup.length; i++) if (sup[i] !== '\u0000') extra[sup[i]] = String.fromCharCode(97 + i);
+  const sub = { 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ₕ': 'h', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₚ': 'p', 'ₛ': 's', 'ₜ': 't' };
+  Object.assign(extra, sub);
+  for (const k of Object.keys(extra)) if (!map[k]) map[k] = extra[k];
+})(CYRILLIC_LOOKALIKE_MAP);
+
 const KR_VISUAL_MAP = {
   '8': '발',
   '^': 'ㅅ', '＾': 'ㅅ', '人': 'ㅅ', '入': 'ㅅ', '∧': 'ㅅ', 'Λ': 'ㅅ',
@@ -189,7 +213,30 @@ const ASCII_FAST_REGEX = /^[\x20-\x7E\s]+$/;
 function stripInvisibleAndMarks(str) {
   return str
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E\uFE0E\uFE0F\u20E3\u034F]/g, '')
-    .replace(/[\u0300-\u036F]/g, '');
+    .replace(/[\u0300-\u036F\u0483-\u0489\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20F0\uFE20-\uFE2F]/g, '');
+}
+
+// 글자 사이에 기호·이모지를 끼워 넣어 쪼갠 단어(f,uck f~uck f🔥uck)를 다시 붙여 본다.
+// 붙인 결과가 사전 단어와 정확히 같을 때만 쓰므로 일반 문장은 영향이 거의 없다. 공백은 건너지 않는다.
+function collectFillerJoined(text, chunkRe, runRe, out) {
+  runRe.lastIndex = 0;
+  let m;
+  while ((m = runRe.exec(text)) !== null) {
+    const base = m.index;
+    const chunks = [];
+    chunkRe.lastIndex = 0;
+    let c;
+    while ((c = chunkRe.exec(m[0])) !== null) chunks.push({ s: base + c.index, e: base + c.index + c[0].length, t: c[0] });
+    for (let i = 0; i < chunks.length; i++) {
+      let joined = chunks[i].t;
+      for (let j = i + 1; j < chunks.length && j - i < 8; j++) {
+        joined += chunks[j].t;
+        if (joined.length > 20) break;
+        // 세 글자 이하 사전 단어(cck, pss, tts 등)는 코드·기호에서 우연히 만들어지기 쉬워서 제외한다.
+        if (joined.length >= 4) out.push({ token: joined, start: chunks[i].s, end: chunks[j].e });
+      }
+    }
+  }
 }
 
 function stripEmojiCodes(str) {
@@ -640,7 +687,7 @@ function trkBuild(rawStr, preStrippedUrls) {
     t = trkReplace(t, /:[a-zA-Z0-9_+-]{1,32}:/g, (m) => ' '.repeat(m.length));
   }
   t = trkReplace(t, /[​-‏‪-‮⁠-⁯﻿­᠎︎️⃣͏]/g, '');
-  t = trkReplace(t, /[̀-ͯ]/g, '');
+  t = trkReplace(t, /[\u0300-\u036F\u0483-\u0489\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20F0\uFE20-\uFE2F]/g, '');
   t = ASCII_FAST_REGEX.test(t.text) ? t : trkEach(t, (ch) => normalizeCompatJamoAndWidth(ch));
   const norm = t;
   t = trkReplace(t, /([^\s])\1{2,}/g, '$1$1');
@@ -791,6 +838,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   let enTokenEntries = [];
   let enTokens = [];
   let enCompact = '';
+  let enJoinedEntries = [];
 
   if (hasLatin) {
     const qwertySpans = extractTokenSpans(lookalikeNormalized, /[a-zA-Z]{2,}/g);
@@ -872,6 +920,16 @@ function createTextViews(rawText, preStrippedUrls = false) {
       for (const sp of mixedSpans) addEnEntry(sp.token, sp, mixedT);
     }
 
+    const joinedRaw = [];
+    collectFillerJoined(enLowerDirect, /[a-z0-9]+/g, /[a-z0-9]+(?:[^a-z0-9\s]+[a-z0-9]+)+/g, joinedRaw);
+    const joinedMap = new Map();
+    for (const j of joinedRaw) {
+      const key = j.token + ':' + j.start + ':' + j.end;
+      if (joinedMap.has(key)) continue;
+      joinedMap.set(key, { token: j.token, spans: [mapSp(laT, { start: j.start, end: j.end })] });
+    }
+    enJoinedEntries = [...joinedMap.values()];
+
     enTokenEntries = [...enEntryMap.values()];
     enTokens = [...enEntryMap.keys()];
     enCompact = enLeetDirect.replace(/[^a-z]/g, '');
@@ -900,6 +958,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
     qwertyJamo,
     qwertyConsonants: shortQwertyConsonants,
     enTokenEntries,
+    enJoinedEntries,
     enTokens,
     enCompact,
     intlTokens,
