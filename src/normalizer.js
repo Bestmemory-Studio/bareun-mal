@@ -388,15 +388,19 @@ function collapseStretchedVowels(jamoStr) {
 function convertMixedHangulQwerty(str) {
   if (!/[a-zA-Z0-9]/.test(str) || !/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(str)) return str;
   return str
+    .replace(/([가-힣])[a-zA-Z]([가-힣])/g, '$1$2')
     .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])rI/g, '$1ㅐ')
     .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([rR])(?=[가-힣ㄱ-ㅎㅏ-ㅣI|1!l\s]|$)/g, '$1ㅏ')
     .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])1(?=[가-힣ㄱ-ㅎㅏ-ㅣ\s]|$)/g, '$1ㅣ')
     .replace(/si(?=[ㄱ-ㅎㅏ-ㅣ가-힣])/gi, '시')
-    .replace(/([가-힣ㄱ-ㅎㅏ-ㅣ])([a-zA-Z]{2,4})/g, (full, kr, en) => {
+    .replace(/\bsi\s*bal\b/gi, '시발')
+    .replace(/시\s*bal\b/gi, '시발')
+    .replace(/(?<![a-zA-Z])([가-힣ㄱ-ㅎㅏ-ㅣ])([a-zA-Z]{2,4})(?![a-zA-Z])/g, (full, kr, en) => {
       if (/^[I|l]+$/.test(en)) return kr + 'ㅣ'.repeat(en.length);
+      if (/^bal$/i.test(en)) return kr + '발';
       return kr + qwertyToJamo(en);
     })
-    .replace(/([a-zA-Z]{2,4})([가-힣ㄱ-ㅎㅏ-ㅣ])/g, (_, en, kr) => qwertyToJamo(en) + kr);
+    .replace(/(?<![a-zA-Z])([a-zA-Z]{2,4})([가-힣ㄱ-ㅎㅏ-ㅣ])(?![a-zA-Z])/g, (_, en, kr) => qwertyToJamo(en) + kr);
 }
 
 function extractTokenSpans(text, regex) {
@@ -472,7 +476,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
   const collapsed = normalized.replace(/([^\s])\1{2,}/g, '$1$1');
   const withoutUrls = preStrippedUrls
     ? collapsed
-    : collapsed.replace(/(?:https?:\/\/|www\.)[!-~]+/gi, (m) => ' '.repeat(m.length));
+    : collapsed.replace(/(?:https?:\/\/|www\.)(?=[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})[a-zA-Z0-9./?&=_%-]+/gi, (m) => ' '.repeat(m.length));
   const multiMapped = applyMultiCharRules(withoutUrls);
 
   const withoutTimeExpressions = /\d/.test(multiMapped)
@@ -480,7 +484,9 @@ function createTextViews(rawText, preStrippedUrls = false) {
     : multiMapped;
 
   const mixedConverted = convertMixedHangulQwerty(withoutTimeExpressions);
-  const visualMapped = applyCharMap(mixedConverted, KR_VISUAL_MAP).toLowerCase();
+  const visualMapped = applyCharMap(mixedConverted, KR_VISUAL_MAP)
+    .replace(/([가-힣])ㅣ([가-힣])/g, '$1$2')
+    .toLowerCase();
   const krMapped = composeCompatibilityJamo(visualMapped);
 
   const rawKrTokenSpans = extractTokenSpans(krMapped, /[a-z0-9가-힣ㄱ-ㅎㅏ-ㅣ]+/g);
@@ -560,6 +566,9 @@ function createTextViews(rawText, preStrippedUrls = false) {
     const shortQwertyOnlyTokens = qwertyTokens.filter((tok) => tok.length >= 2 && tok.length <= 3 && !/^[A-Z][a-z]+$/.test(tok));
     shortQwertyConsonants = decomposeHangul(shortQwertyOnlyTokens.map(qwertyToJamo).join('')).standaloneConsonants;
 
+    const enLowerDirect = lookalikeNormalized.toLowerCase();
+    const enLeetDirect = applyCharMap(enLowerDirect, EN_LEET_MAP);
+
     const camelSplit = lookalikeNormalized
       .replace(/([a-z])([A-Z])/g, '$1 $2')
       .replace(/[_-]+/g, ' ');
@@ -580,11 +589,14 @@ function createTextViews(rawText, preStrippedUrls = false) {
       }
     };
 
+    const directSpans = extractTokenSpans(enLowerDirect, /[a-z0-9]+/g);
+    for (const sp of directSpans) addEnEntry(sp.token, sp);
+
+    const directLeetSpans = extractTokenSpans(enLeetDirect, /[a-z]+/g);
+    for (const sp of directLeetSpans) addEnEntry(sp.token, sp);
+
     const baseEnSpans = extractTokenSpans(enLower, /[a-z0-9]+/g);
     for (const sp of baseEnSpans) addEnEntry(sp.token, sp);
-
-    const unsplitEnSpans = extractTokenSpans(lookalikeNormalized.toLowerCase(), /[a-z0-9]+/g);
-    for (const sp of unsplitEnSpans) addEnEntry(sp.token, sp);
 
     const leetEnSpans = extractTokenSpans(enLeet, /[a-z]+/g);
     for (const sp of leetEnSpans) addEnEntry(sp.token, sp);
@@ -613,7 +625,7 @@ function createTextViews(rawText, preStrippedUrls = false) {
 
     enTokenEntries = [...enEntryMap.values()];
     enTokens = [...enEntryMap.keys()];
-    enCompact = enLeet.replace(/[^a-z]/g, '');
+    enCompact = enLeetDirect.replace(/[^a-z]/g, '');
   }
 
   const intlLower = withoutUrls.toLowerCase();

@@ -46,7 +46,21 @@ const SAFE_PREFIX_BEFORE_STRICT = new Set([
 
 const EXCLUDED_FALSE_POSITIVE_WORDS = new Set([
   '개상', '개상놈', '개상년', '개상것', '개불', '노체', '누체', '고무통', '모링', '도요타', '새부', '물소', '포도', '석녀', '야리다', '어저미', '언년이', '엔장', '장뚜룸', '두루애', '뭉근놈', '몽근놈', '새쓰개', '빠돼상', '상판대기',
-  '시발점', '시발역', '시발택시', '시발자동차', '병신년', '등신대', '등신불', '지랄탄', '보지마', '보지말', '자지마', '자지말', '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추'
+  '시발점', '시발역', '시발택시', '시발자동차', '병신년', '등신대', '등신불', '지랄탄', '보지마', '보지말', '자지마', '자지말', '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추',
+  '시바', '씨바', '시바견', '시바이누', '시바놈', '시바년', '시바새끼', '시바야', '시바아', '시바들',
+  '자지러', '보자기', '애미레이트', '야동면'
+]);
+
+const SAFE_ENGLISH_EMBEDDED_WORDS = new Set([
+  'assassin', 'assassins', 'assassinate', 'assassination',
+  'cockpit', 'cocktail', 'cocktails', 'peacock', 'hancock', 'hitchcock', 'shuttlecock', 'weathercock',
+  'dickens', 'dickinson', 'benedict',
+  'therapist', 'therapists', 'rapeseed', 'raper', 'draper', 'scraper', 'trapeze',
+  'analyst', 'analysts', 'analysis', 'analytic', 'analytics', 'analog', 'analogy', 'canal', 'banal',
+  'cucumber', 'cucumbers', 'cumulus', 'accumulate', 'accumulated', 'document', 'documents', 'documentary', 'succumb', 'incumbent',
+  'scunthorpe', 'shiitake', 'shitake', 'fagotto', 'fagot', 'sextant', 'sextet', 'sexton', 'unisex', 'sussex', 'essex', 'middlesex',
+  'class', 'classic', 'classify', 'pass', 'passage', 'passenger', 'password', 'grass', 'glass', 'mass', 'bass', 'brass', 'sass', 'asset', 'assist', 'assistant', 'associate', 'assume', 'assure',
+  'hello', 'shell', 'shello', 'hellish', 'michelle', 'othello'
 ]);
 
 const ALWAYS_DETECT_SUBSTRINGS = [
@@ -62,12 +76,14 @@ const ALWAYS_DETECT_SUBSTRINGS = [
 ];
 
 const BUILTIN_ENGLISH_CORE = [
-  'fuck', 'fuk', 'fack', 'shit', 'bitch', 'asshole', 'dumbass', 'jackass', 'bastard',
+  'fuck', 'fuk', 'fck', 'fack', 'fucker', 'fuckers', 'fucking', 'motherfucker', 'motherfuckers',
+  'sex', 'sexy',
+  'shit', 'bitch', 'biatch', 'beotch', 'asshole', 'dumbass', 'jackass', 'bastard',
   'dick', 'cock', 'pussy', 'passy', 'cunt', 'slut', 'whore', 'retard', 'faggot',
-  'nigger', 'nigga', 'chink', 'gook', 'spic', 'kike', 'wetback', 'motherfucker',
+  'nigger', 'nigga', 'chink', 'gook', 'spic', 'kike', 'wetback',
   'bullshit', 'dipshit', 'cocksucker', 'twat', 'wanker', 'bollocks', 'prick',
   'douchebag', 'scumbag', 'skank', 'cum', 'cumshot', 'blowjob', 'handjob', 'rimjob', 'dildo',
-  'porn', 'hentai', 'rape', 'rapist', 'pedophile', 'nazi'
+  'porn', 'hentai', 'rape', 'rapist', 'pedophile', 'nazi', 'stfu', 'gtfo', 'kys'
 ];
 
 const BUILTIN_INTL_CORE = [
@@ -93,15 +109,24 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'english', root: 'dumbass', pattern: /dumb\s*ass/gi },
   { category: 'english', root: 'bitch', pattern: /b[\x00-\x1F\s]*i[\x00-\x1F\s]*t[\x00-\x1F\s]*r?[\x00-\x1F\s]*c[\x00-\x1F\s]*h/gi },
   { category: 'english', root: 'asshole', pattern: /a\s*[$s5§]\s*[$s5§]\s*h\s*o\s*l\s*e/gi },
+  { category: 'english', root: 'fuck', pattern: /f+[\s*._-]*[u*._-]+[\s*._-]*c+[\s*._-]*k+(?:[\s*._-]*e+[\s*._-]*r+s?)?/gi },
+  { category: 'english', root: 'motherfucker', pattern: /m+[\s*._-]*o+[\s*._-]*t+[\s*._-]*h+[\s*._-]*e+[\s*._-]*r+[\s*._-]*f+[\s*._-]*[u*._-]+[\s*._-]*c+[\s*._-]*k+(?:[\s*._-]*e+[\s*._-]*r+s?)?/gi },
+  { category: 'english', root: 'bitch', pattern: /\bb[\s*._-]*[i!1*._-]+[\s*._-]*t[\s*._-]*c[\s*._-]*h\b/gi },
+  { category: 'english', root: 'shit', pattern: /\bs[\s*._-]*h[\s*._-]*[i!1*._-]+[\s*._-]*t\b/gi },
+  { category: 'english', root: 'pussy', pattern: /\bp[\s*._-]*[u*._-]+[\s*._-]*s[\s*._-]*s[\s*._-]*y\b/gi },
+  { category: 'english', root: 'cunt', pattern: /\bc[\s*._-]*[u*._-]+[\s*._-]*n[\s*._-]*t\b/gi },
+  { category: 'sexual', root: 'sex', pattern: /\bs+[\s*._-]*[e*._-]+[\s*._-]*x+(?:y)?\b/gi },
   { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
   { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?발|시(?:ㅂ|1)(?:$|[^가-힣]))/g },
+  { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*발|\bsi\s*bal\b|시\s*bal\b/gi },
+  { category: 'profanity', root: '초성비속어', pattern: /(?:개|미친|이|저|그)?\s*(?:ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅅㄲ|ㅆㄲ|ㅈㄹ)\s*(?:놈|년|롬|새끼|새키|하네|하냐|같|들)?/g },
   { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}신|병(?:ㅅ|1)(?:$|[^가-힣]))/g },
   { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄)|ㅈ[^가-힣\s]{0,2}랄)/gi },
   { category: 'profanity', root: '좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/g },
   { category: 'profanity', root: '좆같', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*같/g },
   { category: 'slang', root: '닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/gi },
-  { category: 'profanity', root: '느그마', pattern: /(?:느|늑)(?:그|금|근|rm|ㄱㅡ)마/gi },
-  { category: 'profanity', root: '애미', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ)(?:$|[^가-힣])/g },
+  { category: 'profanity', root: '느그마', pattern: /(?:느|늑)(?:그|금|근|rm|ㄱㅡ|ㅇㅁ)마?/gi },
+  { category: 'profanity', root: '애미', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ|ㅁ)(?:$|[^가-힣])/g },
   { category: 'profanity', root: '시발점', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/g },
   { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][싯싓씟쒸쒻시씨][빨발팔벌]/g },
   { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][새쌔세쎄][끼키퀴쾨]/g },
@@ -109,7 +134,7 @@ const DIRECT_BYPASS_PATTERNS = [
 ];
 
 const SPACED_BYPASS_ROOTS = [
-  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])((?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|바|방|부랄|불알)(?:놈|년|새|야|아|것|거)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])((?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|부랄|불알)(?:놈|년|새|야|아|것|거)?)(?:$|[\s.,!?])/g },
   { category: 'profanity', root: '병신', pattern: /(?:^|[\s.,!?])((?:병|븅|빙|뼝)\s+(?:신|쉰|씬)(?:놈|년|새|야|아|같|짓)?)(?:$|[\s.,!?])/g },
   { category: 'profanity', root: '지랄', pattern: /(?:^|[\s.,!?])((?:지|찌|쥐)\s+(?:랄|럴|롤)(?:하|맞|염|병|이|을)?)(?:$|[\s.,!?])/g },
   { category: 'profanity', root: '새끼', pattern: /(?:^|[\s.,!?])((?:새|쌔|세|쉐|색)\s+(?:끼|키|기|히)(?:들|야|아|가|는|를)?)(?:$|[\s.,!?])/g },
@@ -129,12 +154,13 @@ const CONTEXTUAL_RULES = [
   {
     category: 'profanity',
     root: '패드립',
-    pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모)(?:가|는|를|도|의|한테|에게|\s)+.{0,10}(하늘나라|뒤졌|죽었|없냐|없네|없는|가셨|창녀|창년|걸레|보지|자지|홀수)/g
+    weight: 0.85,
+    pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모|부모님)(?:가|는|을|를|도|의|이|한테|에게|\s)+.{0,12}(하늘나라|뒤졌|죽었|없냐|없네|없는|없으신가|없으시냐|없나|안계시|가셨|창녀|창년|걸레|보지|자지|홀수)/g
   },
   {
     category: 'profanity',
     root: '패드립',
-    weight: 0.65,
+    weight: 0.78,
     pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/g
   },
   {
@@ -145,14 +171,20 @@ const CONTEXTUAL_RULES = [
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.65,
-    pattern: /(가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
+    weight: 0.85,
+    pattern: /(?:가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.65,
-    pattern: /(나랑|같이|오늘밤|모텔|침대).{0,10}(자자|할래|하자|먹자|따먹|박자|갈래)/g
+    weight: 0.85,
+    pattern: /(?:나랑|같이|오늘밤|둘이|단둘이).{0,10}(자자|할래|따먹|박자)/g
+  },
+  {
+    category: 'sexual',
+    root: '성희롱',
+    weight: 0.85,
+    pattern: /(?:모텔|호텔|러브호텔|무인텔|자취방|원룸|침대)(?:에|으로|에서|을|를|\s)*.{0,8}(가자|갈래|오자|올래|들어갈래|자자|할래|하자|먹자|따먹|박자)/g
   },
   {
     category: 'slang',
@@ -176,7 +208,8 @@ const EXTRA_SAFE_EXCEPTIONS = [
   '새끼개', '새끼손가락', '새끼발가락', '새끼고양이', '새끼강아지', '새끼호랑이',
   '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
   '발기인', '시바견', '시바이누', '보지도않', '일찍 자지',
-  '오랄비', '오랄테스트', '호모사피엔스', '운지버섯', '에라이'
+  '오랄비', '오랄테스트', '호모사피엔스', '운지버섯', '에라이',
+  '자지러지다', '자지러지게', '자지러짐', '보자기', '애미레이트', '야동면'
 ];
 
 const SKIP_EXACT_MASKING = new Set(['개시발', '노무현', 'cu']);
@@ -384,7 +417,6 @@ function maskExceptions(text, exceptionEntries) {
         return match;
       }
       if (entry.clean === '시바견') {
-        // only the dog: end of word or a particle, never "시바견같은"
         const after = fullStr.slice(offset + match.length);
         if (!/^(?:$|[^가-힣]|이(?!새)|은|는|을|를|도|의|들|랑|한테|처럼|보다|만|인)/.test(after) || /^\s*같/.test(after)) {
           return match;
@@ -472,7 +504,7 @@ function evaluateText(rawText, index, enabledCategories) {
   }
 
   const urlStripped = rawStr.includes('http') || rawStr.includes('www.')
-    ? rawStr.replace(/(?:https?:\/\/|www\.)[!-~]+/gi, (m) => ' '.repeat(m.length))
+    ? rawStr.replace(/(?:https?:\/\/|www\.)(?=[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})[a-zA-Z0-9./?&=_%-]+/gi, (m) => ' '.repeat(m.length))
     : rawStr;
   const safeText = maskExceptions(urlStripped, index.exceptionEntries || []);
   const views = createTextViews(safeText, true);
@@ -683,6 +715,7 @@ function evaluateText(rawText, index, enabledCategories) {
     for (let i = 0; i < views.enTokenEntries.length; i++) {
       const entry = views.enTokenEntries[i];
       const token = entry.token;
+      if (SAFE_ENGLISH_EMBEDDED_WORDS.has(token)) continue;
       const matched = index.englishSet.get(token);
       if (matched) {
         const eSpans = entry.spans.length > 0 ? entry.spans : findWordSpansInSafeText(token, 0, token.length);
@@ -754,7 +787,6 @@ function sanitizeText(rawText, spans, options = {}) {
     if (customReplacer) {
       out += customReplacer({ text: segment, category: sp.category, root: sp.root });
     } else if (mode === 'remove') {
-      // Delete
     } else if (mode === 'replace') {
       out += placeholder !== null ? placeholder : (categoryPlaceholders[sp.category] || '[순화어]');
     } else {
