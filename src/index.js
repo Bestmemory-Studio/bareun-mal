@@ -38,6 +38,10 @@ const FILLER_RE = /(?<=[가-힣])(?:[ㅋㅎㅠㅜㅡㅣ|]+|[a-z]+)(?=[가-힣])/
 class bareunMal {
   constructor(options = {}) {
     this.threshold = typeof options.threshold === 'number' ? options.threshold : 0.7;
+    this.reviewThreshold = typeof options.reviewThreshold === 'number' ? options.reviewThreshold : 0.45;
+    this.contextWindowMs = typeof options.contextWindowMs === 'number' ? options.contextWindowMs : 30000;
+    this._userContextHistory = new Map();
+
     const presetList = options.preset && PRESET_CATEGORIES[options.preset] ? PRESET_CATEGORIES[options.preset] : DEFAULT_CATEGORIES;
     const categoryOption = options.enabledCategories || options.categories || presetList;
     this.enabledCategories = new Set(categoryOption);
@@ -150,7 +154,7 @@ class bareunMal {
     let action = 'allow';
     if (evalResult.score >= this.threshold) {
       action = 'block';
-    } else if (evalResult.score >= 0.45) {
+    } else if (evalResult.score >= this.reviewThreshold) {
       action = 'review';
     }
 
@@ -158,9 +162,75 @@ class bareunMal {
       isProfane,
       action,
       score: evalResult.score,
+      severity: evalResult.severity,
       categories: evalResult.categories,
-      hits: evalResult.hits
+      hits: evalResult.hits,
+      context: evalResult.context
     };
+  }
+
+  checkWithContext(userId, text, now = Date.now()) {
+    const current = this.checkSync(text);
+    const key = String(userId || 'anonymous');
+    const prevList = (this._userContextHistory.get(key) || []).filter(
+      (item) => now - item.at <= this.contextWindowMs
+    );
+
+    const joinedRecent = [...prevList.map((p) => p.text), String(text || '')].join(' ');
+    const splitBypassEval = prevList.length > 0 ? this._evaluate(joinedRecent) : null;
+
+    const recentViolations = prevList.filter((p) => p.score >= this.reviewThreshold).length;
+    const escalationBoost = recentViolations > 0 ? Math.min(0.25, recentViolations * 0.1) : 0;
+
+    let finalScore = current.score;
+    let finalCategories = current.categories;
+    let finalHits = current.hits;
+    let finalSeverity = current.severity;
+
+    if (splitBypassEval && splitBypassEval.score > finalScore) {
+      finalScore = splitBypassEval.score;
+      finalCategories = splitBypassEval.categories;
+      finalHits = splitBypassEval.hits;
+      finalSeverity = splitBypassEval.severity;
+    }
+
+    if (finalScore > 0 && escalationBoost > 0) {
+      finalScore = Number(Math.min(1.0, finalScore + escalationBoost).toFixed(2));
+      if (finalScore >= 0.95) finalSeverity = 'critical';
+      else if (finalScore >= 0.85) finalSeverity = 'high';
+      else if (finalScore >= 0.65 && finalSeverity === 'low') finalSeverity = 'medium';
+    }
+
+    prevList.push({ text: String(text || ''), score: current.score, at: now });
+    if (prevList.length > 5) prevList.shift();
+    this._userContextHistory.set(key, prevList);
+
+    const isProfane = finalScore >= this.threshold;
+    let action = 'allow';
+    if (isProfane) action = 'block';
+    else if (finalScore >= this.reviewThreshold) action = 'review';
+
+    return {
+      isProfane,
+      action,
+      score: finalScore,
+      severity: finalSeverity,
+      categories: finalCategories,
+      hits: finalHits,
+      context: {
+        ...current.context,
+        recentViolations,
+        splitMerged: Boolean(splitBypassEval && splitBypassEval.score > current.score)
+      }
+    };
+  }
+
+  clearUserContext(userId) {
+    if (userId) {
+      this._userContextHistory.delete(String(userId));
+    } else {
+      this._userContextHistory.clear();
+    }
   }
 
   async check(text) {
@@ -182,6 +252,7 @@ class bareunMal {
       cleaned,
       isProfane,
       score: evalResult.score,
+      severity: evalResult.severity,
       categories: evalResult.categories,
       hits: evalResult.hits
     };

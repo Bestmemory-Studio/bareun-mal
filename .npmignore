@@ -11,3 +11,4 @@ test.js
 coverage/
 *.log
 *.tgz
+*.txt

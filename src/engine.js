@@ -48,19 +48,19 @@ const EXCLUDED_FALSE_POSITIVE_WORDS = new Set([
   '개상', '개상놈', '개상년', '개상것', '개불', '노체', '누체', '고무통', '모링', '도요타', '새부', '물소', '포도', '석녀', '야리다', '어저미', '언년이', '엔장', '장뚜룸', '두루애', '뭉근놈', '몽근놈', '새쓰개', '빠돼상', '상판대기',
   '시발점', '시발역', '시발택시', '시발자동차', '병신년', '등신대', '등신불', '지랄탄', '보지마', '보지말', '자지마', '자지말', '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추',
   '시바', '씨바', '시바견', '시바이누', '시바놈', '시바년', '시바새끼', '시바야', '시바아', '시바들',
-  '자지러', '보자기', '애미레이트', '야동면'
+  '자지러', '보자기', '애미레이트', '야동면', '개발자', '관리자', '사용자', '자지원'
 ]);
 
 const SAFE_ENGLISH_EMBEDDED_WORDS = new Set([
   'assassin', 'assassins', 'assassinate', 'assassination',
   'cockpit', 'cocktail', 'cocktails', 'peacock', 'hancock', 'hitchcock', 'shuttlecock', 'weathercock',
   'dickens', 'dickinson', 'benedict',
-  'therapist', 'therapists', 'rapeseed', 'raper', 'draper', 'scraper', 'trapeze',
+  'therapist', 'therapists', 'rapeseed', 'raper', 'draper', 'scraper', 'trapeze', 'grape', 'grapes', 'scrape', 'scrap',
   'analyst', 'analysts', 'analysis', 'analytic', 'analytics', 'analog', 'analogy', 'canal', 'banal',
-  'cucumber', 'cucumbers', 'cumulus', 'accumulate', 'accumulated', 'document', 'documents', 'documentary', 'succumb', 'incumbent',
+  'cucumber', 'cucumbers', 'cumulus', 'accumulate', 'accumulated', 'accumulation', 'document', 'documents', 'documentary', 'succumb', 'incumbent', 'circumstance', 'circumstances',
   'scunthorpe', 'shiitake', 'shitake', 'fagotto', 'fagot', 'sextant', 'sextet', 'sexton', 'unisex', 'sussex', 'essex', 'middlesex',
   'class', 'classic', 'classify', 'pass', 'passage', 'passenger', 'password', 'grass', 'glass', 'mass', 'bass', 'brass', 'sass', 'asset', 'assist', 'assistant', 'associate', 'assume', 'assure',
-  'hello', 'shell', 'shello', 'hellish', 'michelle', 'othello'
+  'hello', 'shell', 'shello', 'hellish', 'michelle', 'othello', 'title', 'titles', 'subtitle', 'entitle'
 ]);
 
 const ALWAYS_DETECT_SUBSTRINGS = [
@@ -154,51 +154,55 @@ const CONTEXTUAL_RULES = [
   {
     category: 'profanity',
     root: '패드립',
-    weight: 0.85,
+    weight: 0.88,
     pattern: /(엄마|어머니|애미|아빠|아버지|애비|부모|부모님)(?:가|는|을|를|도|의|이|한테|에게|\s)+.{0,12}(하늘나라|뒤졌|죽었|없냐|없네|없는|없으신가|없으시냐|없나|안계시|가셨|창녀|창년|걸레|보지|자지|홀수)/g
   },
   {
     category: 'profanity',
     root: '패드립',
-    weight: 0.78,
+    weight: 0.82,
     pattern: /(?:니|너|느그|너희)\s*(?:엄마|어머니|애미|아빠|아버지|애비|할미|할애비|누나|여동생)/g
   },
   {
     category: 'english',
     root: 'your mother',
+    weight: 0.85,
     pattern: /\b(?:your|ur)\s+(?:mother|mom|mum|mama)\b/gi
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.85,
+    weight: 0.88,
     pattern: /(?:가슴|엉덩이|몸매|팬티|속옷|다리를|다리).{0,10}(만져|만지|보여|벗어|벌려|핥아|빨아)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.85,
+    weight: 0.86,
     pattern: /(?:나랑|같이|오늘밤|둘이|단둘이).{0,10}(자자|할래|따먹|박자)/g
   },
   {
     category: 'sexual',
     root: '성희롱',
-    weight: 0.85,
+    weight: 0.86,
     pattern: /(?:모텔|호텔|러브호텔|무인텔|자취방|원룸|침대)(?:에|으로|에서|을|를|\s)*.{0,8}(가자|갈래|오자|올래|들어갈래|자자|할래|하자|먹자|따먹|박자)/g
   },
   {
     category: 'slang',
     root: '자해유도',
+    weight: 0.92,
     pattern: /(나가|그냥|빨리|어서|go).{0,8}(뒤져|죽어|뒈져|자살|kill yourself)/gi
   },
   {
     category: 'english',
     root: 'insult',
+    weight: 0.9,
     pattern: /\b(eat my ass|suck my dick|shut the fuck up|piece of shit|dumb ass)\b/gi
   },
   {
     category: 'profanity',
     root: '좆까',
+    weight: 0.9,
     pattern: /(?:좆|줫|좃|ㅈ)\s*(?:이나\s*)?까(?:잡숴|잡수|먹|드|라|세|지|고|는|면)/g
   }
 ];
@@ -214,6 +218,10 @@ const EXTRA_SAFE_EXCEPTIONS = [
 
 const SKIP_EXACT_MASKING = new Set(['개시발', '노무현', 'cu']);
 
+const DIRECTED_ATTACK_RE = /(?:^|[\s,.!?])(?:너|니|네|느그|너희|니가|네가|이새끼|그새끼|저새끼|이년|그년|저년|이놈|그놈|저놈|당신|니놈|니년|you|u|ur|your)(?:$|[\s,.!?는은이가을를도한테에게])/i;
+const AMPLIFIER_PREFIX_RE = /(?:개|씹|존나|졸라|핵|왕|미친|돌은|fucking|motherfucking|fucking|goddamn)/i;
+const QUOTED_OR_META_RE = /(?:["'「『].{1,25}["'」』]\s*(?:라고|이라고|라는|이라는|란|이란|을|를)|욕설\s*(?:필터|테스트|감지|예시)|쓰지\s*말|하지\s*말|금지어)/;
+
 const CATEGORY_REPLACEMENTS = {
   profanity: '[고운말]',
   slang: '[순화어]',
@@ -228,6 +236,23 @@ const CATEGORY_REPLACEMENTS = {
   german: '[zensiert]',
   portuguese: '[censurado]'
 };
+
+function computeSeverity(score, hits, categories, contextInfo) {
+  if (score <= 0 || hits.length === 0) return 'none';
+  const hasCriticalCategory = categories.includes('hate') || categories.includes('sexual');
+  const hasSelfHarmOrSlur = hits.some((h) => h.root === '자해유도' || h.root === '패드립' || h.root === '고인비하');
+
+  if (score >= 0.95 && (hasSelfHarmOrSlur || (hasCriticalCategory && contextInfo.directed) || categories.length >= 2)) {
+    return 'critical';
+  }
+  if (score >= 0.85 || (score >= 0.75 && contextInfo.directed)) {
+    return 'high';
+  }
+  if (score >= 0.65) {
+    return 'medium';
+  }
+  return 'low';
+}
 
 function createTrieNode() {
   return { c: Object.create(null), v: null };
@@ -500,7 +525,14 @@ function sliceViewSpans(viewSpans, subStart, subEnd, totalLen) {
 function evaluateText(rawText, index, enabledCategories) {
   const rawStr = String(rawText || '');
   if (!rawStr.trim()) {
-    return { score: 0, categories: [], hits: [], spans: [] };
+    return {
+      score: 0,
+      severity: 'none',
+      categories: [],
+      hits: [],
+      spans: [],
+      context: { directed: false, amplified: false, quotedOrMeta: false }
+    };
   }
 
   const urlStripped = rawStr.includes('http') || rawStr.includes('www.')
@@ -511,6 +543,12 @@ function evaluateText(rawText, index, enabledCategories) {
   const hits = [];
   const spans = [];
   const seen = new Set();
+
+  const contextInfo = {
+    directed: DIRECTED_ATTACK_RE.test(safeText),
+    amplified: AMPLIFIER_PREFIX_RE.test(safeText),
+    quotedOrMeta: QUOTED_OR_META_RE.test(safeText)
+  };
 
   const addSpan = (start, end, category, root) => {
     if (typeof start === 'number' && typeof end === 'number' && end > start) {
@@ -535,11 +573,15 @@ function evaluateText(rawText, index, enabledCategories) {
     seen.add(key);
     const weight = CATEGORY_WEIGHTS[category] || 0.85;
     const ambiguityPenalty = AMBIGUOUS_LOW_CONFIDENCE_WORDS.has(root) ? 0.55 : 1.0;
+    const contextBoost = (contextInfo.directed ? 0.04 : 0) + (contextInfo.amplified ? 0.03 : 0);
+    const metaPenalty = contextInfo.quotedOrMeta && !contextInfo.directed ? 0.82 : 1.0;
+    const rawScore = (weight * multiplier * ambiguityPenalty + contextBoost) * metaPenalty;
+
     hits.push({
       category,
       root,
       matchedBy,
-      score: Number((weight * multiplier * ambiguityPenalty).toFixed(2))
+      score: Number(Math.min(1.0, rawScore).toFixed(2))
     });
   };
 
@@ -736,14 +778,19 @@ function evaluateText(rawText, index, enabledCategories) {
     return (PRIORITY_ORDER[a.category] || 99) - (PRIORITY_ORDER[b.category] || 99);
   });
 
-  const maxScore = hits.reduce((max, h) => Math.max(max, h.score), 0);
+  const baseMaxScore = hits.reduce((max, h) => Math.max(max, h.score), 0);
   const categories = [...new Set(hits.map((h) => h.category))];
+  const multiHitBonus = hits.length >= 2 ? Math.min(0.08, (hits.length - 1) * 0.03) : 0;
+  const score = baseMaxScore > 0 ? Number(Math.min(1.0, baseMaxScore + multiHitBonus).toFixed(2)) : 0;
+  const severity = computeSeverity(score, hits, categories, contextInfo);
 
   return {
-    score: maxScore,
+    score,
+    severity,
     categories,
     hits,
-    spans
+    spans,
+    context: contextInfo
   };
 }
 
