@@ -47,8 +47,8 @@ const SAFE_PREFIX_BEFORE_STRICT = new Set([
 const EXCLUDED_FALSE_POSITIVE_WORDS = new Set([
   '개상', '개상놈', '개상년', '개상것', '개불', '노체', '누체', '고무통', '모링', '도요타', '새부', '물소', '포도', '석녀', '야리다', '어저미', '언년이', '엔장', '장뚜룸', '두루애', '뭉근놈', '몽근놈', '새쓰개', '빠돼상', '상판대기',
   '시발점', '시발역', '시발택시', '시발자동차', '병신년', '등신대', '등신불', '지랄탄', '보지마', '보지말', '자지마', '자지말', '고추장', '고춧가루', '청양고추', '풋고추', '오이고추', '피망고추',
-  '시바', '씨바', '시바견', '시바이누', '시바놈', '시바년', '시바새끼', '시바야', '시바아', '시바들',
-  '자지러', '보자기', '애미레이트', '야동면', '개발자', '관리자', '사용자', '자지원'
+  '시바', '씨바', '시바견', '시바이누', '시바놈', '시바년', '시바새끼', '시바야', '시바아', '시바들', '시방',
+  '자지러', '보자기', '애미레이트', '야동면', '개발자', '관리자', '사용자', '자지원', '보지원', '초보지원', '후보지원'
 ]);
 
 const SAFE_ENGLISH_EMBEDDED_WORDS = new Set([
@@ -64,12 +64,13 @@ const SAFE_ENGLISH_EMBEDDED_WORDS = new Set([
 ]);
 
 const ALWAYS_DETECT_SUBSTRINGS = [
-  { category: 'profanity', root: '년아', pattern: /(?:^|[가-힣\s])년(?:아|야|놈|들)(?:$|[\s.,!?]|$)/g },
+  { category: 'profanity', root: '년아', pattern: /(?<!\d)(?:^|[가-힣\s])년(?:아|야|놈|들)(?:$|[\s.,!?]|$)/g },
   { category: 'sexual', root: '딸치', pattern: /(?:\d+\s*)?딸(?:치|질|딸이)|(?:^|[^가-힣])(?:폭|광|연)딸(?:$|[^가-힣])/g },
-  { category: 'sexual', root: '섹스', pattern: /섹스/g },
+  { category: 'sexual', root: '섹스', pattern: /섹스|섻스|섹쓰/g },
   { category: 'profanity', root: '좆같', pattern: /[좆좃졷죶](?:같|가튼|까|밥|만이|물|대가리|심|집|빨)/g },
-  { category: 'profanity', root: '병신', pattern: /(?:병|빙|븅|등)\s*시\s*나|병신|엠창|존나|호로샊/g },
+  { category: 'profanity', root: '병신', pattern: /(?:병|빙|븅|등)\s*시\s*나|병신|병싄|엠창|존나|호로샊/g },
   { category: 'profanity', root: '시발', pattern: /개시발|씨발|시8놈|싯팔|씨팔|시팔|십팔|씹할|쓋발|싀발|싀팔|씌팔|쉬팔|슈팔|시봘|씨봘|시발(?!점|역|택시|자동차|음|유)/g },
+  { category: 'profanity', root: '지랄', pattern: /지랄|지뢀|지럴|즤랄/g },
   { category: 'hate', root: '고인비하', pattern: /mc\s*(?:무현|정희)|노무현\s*자살/gi },
   { category: 'sexual', root: '성적표현', pattern: /(?:따먹|떡치|발기|매춘|윤락|성교)(?:자|어|었|하|되|된다|할|부|녀|남)?/g },
   { category: 'slang', root: '비속어', pattern: /(?:깝치|깝죽|엿같|개같|씹같)(?:지마|대지마|네|다|은|아|어)?/g }
@@ -117,11 +118,11 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'english', root: 'cunt', pattern: /\bc[\s*._-]*[u*._-]+[\s*._-]*n[\s*._-]*t\b/gi },
   { category: 'sexual', root: 'sex', pattern: /\bs+[\s*._-]*[e*._-]+[\s*._-]*x+(?:y)?\b/gi },
   { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
-  { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?발|시(?:ㅂ|1)(?:$|[^가-힣]))/g },
-  { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*발|\bsi\s*bal\b|시\s*bal\b/gi },
+  { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?(?:발|빨|팔|봘)|시(?:ㅂ|1|8)(?:$|[^가-힣0-9]))/g },
+  { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*(?:발|빨|팔)|\bsi\s*bal\b|시\s*bal\b/gi },
   { category: 'profanity', root: '초성비속어', pattern: /(?:개|미친|이|저|그)?\s*(?:ㅅㅂ|ㅆㅂ|ㅂㅅ|ㅄ|ㅅㄲ|ㅆㄲ|ㅈㄹ)\s*(?:놈|년|롬|새끼|새키|하네|하냐|같|들)?/g },
-  { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}신|병(?:ㅅ|1)(?:$|[^가-힣]))/g },
-  { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄)|ㅈ[^가-힣\s]{0,2}랄)/gi },
+  { category: 'profanity', root: '병신', pattern: /(?:^|[^가-힣])(?:ㅂ[^가-힣\s]{0,2}(?:신|싄)|병(?:ㅅ|1)(?:$|[^가-힣0-9]))/g },
+  { category: 'profanity', root: '지랄', pattern: /(?:^|[^가-힣])(?:지(?:ㄹr|랄|뢀)|ㅈ[^가-힣\s]{0,2}(?:랄|뢀))/gi },
   { category: 'profanity', root: '좆까', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*까(?:$|[^가-힣])/g },
   { category: 'profanity', root: '좆같', pattern: /(?:^|[^가-힣])(?:ㅈ|ㅊ)\s*같/g },
   { category: 'slang', root: '닥쳐', pattern: /(?:^|[^가-힣])ㄷ(?:r|ㅏ)쳐/gi },
@@ -129,15 +130,15 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'profanity', root: '애미', pattern: /(?:^|[^가-힣])애(?:미|ㅁㅣ|ㅁ)(?:$|[^가-힣])/g },
   { category: 'profanity', root: '시발점', pattern: /(?:야이|이|저|그|개|씹)\s*시발점|시발점\s*(?:년|놈|새끼|새키|련)/g },
   { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][싯싓씟쒸쒻시씨][빨발팔벌]/g },
-  { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][새쌔세쎄][끼키퀴쾨]/g },
+  { category: 'profanity', root: '개새끼', pattern: /(?:^|[^가-힣])[개게걔계][새쌔세쎄][끼키퀴쾨끠]/g },
   { category: 'hate', root: '일베기호', pattern: /\^슨\^|\^노\^/g }
 ];
 
 const SPACED_BYPASS_ROOTS = [
-  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])((?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|부랄|불알)(?:놈|년|새|야|아|것|거)?)(?:$|[\s.,!?])/g },
-  { category: 'profanity', root: '병신', pattern: /(?:^|[\s.,!?])((?:병|븅|빙|뼝)\s+(?:신|쉰|씬)(?:놈|년|새|야|아|같|짓)?)(?:$|[\s.,!?])/g },
-  { category: 'profanity', root: '지랄', pattern: /(?:^|[\s.,!?])((?:지|찌|쥐)\s+(?:랄|럴|롤)(?:하|맞|염|병|이|을)?)(?:$|[\s.,!?])/g },
-  { category: 'profanity', root: '새끼', pattern: /(?:^|[\s.,!?])((?:새|쌔|세|쉐|색)\s+(?:끼|키|기|히)(?:들|야|아|가|는|를)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '시발', pattern: /(?:^|[\s.,!?])((?:시|씨|슈|쉬|쒸|시ㅂ)\s+(?:발|빨|팔|벌|봘|부랄|불알)(?:놈|년|새|야|아|것|거)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '병신', pattern: /(?:^|[\s.,!?])((?:병|븅|빙|뼝)\s+(?:신|쉰|씬|싄)(?:놈|년|새|야|아|같|짓)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '지랄', pattern: /(?:^|[\s.,!?])((?:지|찌|쥐)\s+(?:랄|럴|롤|뢀)(?:하|맞|염|병|이|을)?)(?:$|[\s.,!?])/g },
+  { category: 'profanity', root: '새끼', pattern: /(?:^|[\s.,!?])((?:새|쌔|세|쉐|색)\s+(?:끼|키|기|히|끠)(?:들|야|아|가|는|를)?)(?:$|[\s.,!?])/g },
   { category: 'profanity', root: '존나', pattern: /(?:^|[\s.,!?])((?:존|졸|쪼)\s+(?:나|라|니|내))(?:$|[\s.,!?])/g },
   { category: 'sexual', root: '섹스', pattern: /(?:^|[\s.,!?])(섹\s+스(?:하|할|파)?)(?:$|[\s.,!?])/g }
 ];
@@ -210,10 +211,10 @@ const CONTEXTUAL_RULES = [
 const EXTRA_SAFE_EXCEPTIONS = [
   '시발점', '시발역', '병신년', '8등신', '등신대', '등신불', '출발기차', '지랄탄',
   '새끼개', '새끼손가락', '새끼발가락', '새끼고양이', '새끼강아지', '새끼호랑이',
-  '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지',
-  '발기인', '시바견', '시바이누', '보지도않', '일찍 자지',
+  '보지마', '보지말', '보지않', '보지못', '해보지', '가보지', '알아보지', '물어보지', '찾아보지', '써보지', '들어보지', '만나보지',
+  '발기인', '시바견', '시바이누', '보지도않', '일찍 자지', '잠자지', '늦게 자지',
   '오랄비', '오랄테스트', '호모사피엔스', '운지버섯', '에라이',
-  '자지러지다', '자지러지게', '자지러짐', '보자기', '애미레이트', '야동면'
+  '자지러지다', '자지러지게', '자지러짐', '보자기', '애미레이트', '야동면', '보지원', '자지원'
 ];
 
 const SKIP_EXACT_MASKING = new Set(['개시발', '노무현', 'cu']);
@@ -447,7 +448,7 @@ function maskExceptions(text, exceptionEntries) {
           return match;
         }
       }
-      if (entry.clean === '일찍자지') {
+      if (entry.clean === '일찍자지' || entry.clean === '잠자지' || entry.clean === '늦게자지') {
         const after = fullStr.slice(offset + match.length);
         if (!/^(?:$|[.,!?~ㅋㅎㅠ]|\s*$|\s*그|\s*[.,!?])/.test(after)) {
           return match;
@@ -563,9 +564,15 @@ function evaluateText(rawText, index, enabledCategories) {
 
   const recordHit = (category, root, matchedBy, multiplier, spanList = null) => {
     if (!enabledCategories.has(category)) return;
+    let firstMatchedText = null;
     if (Array.isArray(spanList)) {
       for (let i = 0; i < spanList.length; i++) {
-        addSpan(spanList[i].start, spanList[i].end, category, root);
+        const s = Math.max(0, spanList[i].start);
+        const e = Math.min(rawStr.length, spanList[i].end);
+        addSpan(s, e, category, root);
+        if (!firstMatchedText && e > s) {
+          firstMatchedText = rawStr.slice(s, e).trim() || null;
+        }
       }
     }
     const key = `${category}:${root}`;
@@ -581,6 +588,7 @@ function evaluateText(rawText, index, enabledCategories) {
       category,
       root,
       matchedBy,
+      matchedText: firstMatchedText || root,
       score: Number(Math.min(1.0, rawScore).toFixed(2))
     });
   };
@@ -613,7 +621,7 @@ function evaluateText(rawText, index, enabledCategories) {
     const sub = ALWAYS_DETECT_SUBSTRINGS[i];
     const found = collectRegexSpans(safeText, sub.pattern);
     if (found.length > 0) {
-      recordHit(sub.category, sub.root, 'pattern', 0.95, found);
+      recordHit(sub.category, sub.root, 'pattern', 1.0, found);
     }
   }
 
