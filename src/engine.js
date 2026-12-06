@@ -79,12 +79,13 @@ const ALWAYS_DETECT_SUBSTRINGS = [
 const BUILTIN_ENGLISH_CORE = [
   'fuck', 'fuk', 'fck', 'fack', 'fucker', 'fuckers', 'fucking', 'motherfucker', 'motherfuckers',
   'sex', 'sexy',
-  'shit', 'bitch', 'biatch', 'beotch', 'asshole', 'dumbass', 'jackass', 'bastard',
+  'shit', 'bitch', 'biatch', 'beotch', 'ass', 'asshole', 'dumbass', 'jackass', 'bastard',
   'dick', 'cock', 'pussy', 'passy', 'cunt', 'slut', 'whore', 'retard', 'faggot',
   'nigger', 'nigga', 'chink', 'gook', 'spic', 'kike', 'wetback',
   'bullshit', 'dipshit', 'cocksucker', 'twat', 'wanker', 'bollocks', 'prick',
   'douchebag', 'scumbag', 'skank', 'cum', 'cumshot', 'blowjob', 'handjob', 'rimjob', 'dildo',
-  'porn', 'hentai', 'rape', 'rapist', 'pedophile', 'nazi', 'stfu', 'gtfo', 'kys'
+  'porn', 'hentai', 'rape', 'rapist', 'pedophile', 'nazi', 'stfu', 'gtfo', 'kys',
+  'motherless', 'fatherless'
 ];
 
 const BUILTIN_INTL_CORE = [
@@ -116,7 +117,10 @@ const DIRECT_BYPASS_PATTERNS = [
   { category: 'english', root: 'shit', pattern: /\bs[\s*._-]*h[\s*._-]*[i!1*._-]+[\s*._-]*t\b/gi },
   { category: 'english', root: 'pussy', pattern: /\bp[\s*._-]*[u*._-]+[\s*._-]*s[\s*._-]*s[\s*._-]*y\b/gi },
   { category: 'english', root: 'cunt', pattern: /\bc[\s*._-]*[u*._-]+[\s*._-]*n[\s*._-]*t\b/gi },
-  { category: 'sexual', root: 'sex', pattern: /\bs+[\s*._-]*[e*._-]+[\s*._-]*x+(?:y)?\b/gi },
+  { category: 'sexual', root: 'sex', pattern: /\bs+[\s*._-]*[e*._-σΣ]+[\s*._-]*x+(?:y)?\b/gi },
+  { category: 'profanity', root: '시발', pattern: /人\s*[丨|lI]?\s*[廿艹ㅂ]?\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]/g },
+  { category: 'profanity', root: '초성비속어', pattern: /丕?\s*刀\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]?\s*[卜ㅏㅓ]?\s*人\s*[丨|lI]?\s*[廿艹ㅂ]?\s*[卜ㅏㅓ]?\s*[己ㄹㅂ]?\s*[卜ㅏㅓ]?\s*口\s*[卜ㅏㅓ]?/g },
+  { category: 'profanity', root: '애미', pattern: /L\s*I\s*O\s*H\s*미/gi },
   { category: 'profanity', root: '18놈', pattern: /(?<!\d)(?:18|①⑧|10|⑩)(?:\s*(?:놈|새끼|새키|련)|년(?=아|들))/g },
   { category: 'profanity', root: '시발', pattern: /(?:^|[^가-힣])(?:(?:ㅅ|ㅆ|人)[^가-힣\s]{0,2}(?:이|ㅣ|1|!|\|)?(?:발|빨|팔|봘)|시(?:ㅂ|1|8)(?:$|[^가-힣0-9]))/g },
   { category: 'profanity', root: '시발', pattern: /(?:시|씨)\s*[|!1IlㅣaA*._-]\s*(?:발|빨|팔)|\bsi\s*bal\b|시\s*bal\b/gi },

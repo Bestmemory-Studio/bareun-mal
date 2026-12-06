@@ -121,26 +121,33 @@ const UNICODE_STYLIZED_MAP = {
 
 const CYRILLIC_LOOKALIKE_MAP = {
   'і': 'i', 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x',
-  'І': 'i', 'А': 'a', 'Е': 'e', 'О': 'o', 'Р': 'p', 'С': 'c', 'У': 'y', 'Х': 'x'
+  'І': 'i', 'А': 'a', 'Е': 'e', 'О': 'o', 'Р': 'p', 'С': 'c', 'У': 'y', 'Х': 'x',
+  'Σ': 'e', 'σ': 'e', 'ε': 'e', 'Ε': 'e', 'α': 'a', 'Α': 'a', 'ο': 'o', 'Ο': 'o',
+  'ι': 'i', 'Ι': 'i', 'υ': 'u', 'Υ': 'u', 'κ': 'k', 'Κ': 'k', 'ν': 'v', 'Ν': 'n',
+  'τ': 't', 'Τ': 't', 'ρ': 'p', 'Ρ': 'p', 'χ': 'x', 'Χ': 'x'
 };
 
 const KR_VISUAL_MAP = {
   '8': '발',
-  '^': 'ㅅ', '＾': 'ㅅ', '人': 'ㅅ', '∧': 'ㅅ', 'Λ': 'ㅅ',
+  '^': 'ㅅ', '＾': 'ㅅ', '人': 'ㅅ', '入': 'ㅅ', '∧': 'ㅅ', 'Λ': 'ㅅ',
   'ㅗ': '오', '┻': '오', '┴': '오', '⊥': '오', '†': '오',
-  '甘': 'ㅂ', '廿': 'ㅂ', '田': 'ㅂ', '口': 'ㅂ', '日': 'ㅂ', '目': 'ㅂ',
+  '甘': 'ㅂ', '廿': 'ㅂ', '艹': 'ㅂ', '田': 'ㅂ', '口': 'ㅂ', '日': 'ㅂ', '目': 'ㅂ',
+  '丕': 'ㅍ', '工': 'ㅍ',
+  '刀': 'ㄷ', '匚': 'ㄷ', '二': 'ㄷ',
   '己': 'ㄹ', '乙': 'ㄹ', '已': 'ㄹ', '巳': 'ㄹ',
-  '匚': 'ㄷ',
-  '卜': 'ㅏ', '丨': 'ㅣ', '⼁': 'ㅣ',
-  '|': 'ㅣ', '!': 'ㅣ', 'I': 'ㅣ', 'l': 'ㅣ', '¦': 'ㅣ', '｜': 'ㅣ',
-  '0': 'ㅇ', 'O': 'ㅇ', 'o': 'ㅇ', '◯': 'ㅇ', '○': 'ㅇ', '●': 'ㅇ', '◎': 'ㅇ', '⭕': 'ㅇ'
+  '丁': 'ㄱ', '七': 'ㄱ', '力': 'ㄱ',
+  '之': 'ㅈ', '大': 'ㅊ',
+  '卜': 'ㅏ',
+  '丨': 'ㅣ', '⼁': 'ㅣ', '|': 'ㅣ', '!': 'ㅣ', 'I': 'ㅣ', 'l': 'ㅣ', '¦': 'ㅣ', '｜': 'ㅣ',
+  '0': 'ㅇ', 'O': 'ㅇ', 'o': 'ㅇ', '囗': 'ㅇ', '◯': 'ㅇ', '○': 'ㅇ', '●': 'ㅇ', '◎': 'ㅇ', '⭕': 'ㅇ',
+  'L': 'ㄴ', 'H': 'ㅐ', 'E': 'ㅌ', 'A': 'ㅂ', 'M': 'ㅁ', 'U': 'ㅂ', 'V': 'ㅅ', 'T': 'ㅜ', 'Y': 'ㅛ', 'Z': 'ㄹ', 'S': 'ㄹ'
 };
 
 const EN_LEET_MAP = {
   '@': 'a', '4': 'a', 'α': 'a',
   '8': 'b',
   '(': 'c', '<': 'c', '¢': 'c', '©': 'c',
-  '3': 'e', '€': 'e', 'є': 'e',
+  '3': 'e', '€': 'e', 'є': 'e', 'Σ': 'e', 'σ': 'e',
   '6': 'g', '9': 'g',
   '#': 'h',
   '1': 'i', '!': 'i', '|': 'i', 'l': 'i',
@@ -183,7 +190,6 @@ function mapMathAndEnclosedCodePoint(cp) {
   if (cp >= 0x24b6 && cp <= 0x24cf) return String.fromCharCode(cp - 0x24b6 + 65);
   if (cp >= 0x24d0 && cp <= 0x24e9) return String.fromCharCode(cp - 0x24d0 + 97);
   if (cp >= 0xff01 && cp <= 0xff5e) return String.fromCharCode(cp - 0xfee0);
-  // 네모(🄰) / 검은 동그라미(🅐) / 검은 네모(🅰) 알파벳
   if (cp >= 0x1f130 && cp <= 0x1f149) return String.fromCharCode(cp - 0x1f130 + 97);
   if (cp >= 0x1f150 && cp <= 0x1f169) return String.fromCharCode(cp - 0x1f150 + 97);
   if (cp >= 0x1f170 && cp <= 0x1f189) return String.fromCharCode(cp - 0x1f170 + 97);
@@ -457,7 +463,6 @@ function collectSeparatedSingleSpans(tokenSpans, isTargetToken, transformFn = nu
 }
 
 function mapNormalizedSpanToSafeText(safeText, normStart, normEnd) {
-  // 서로게이트 쌍(𝐬, 🅂 등)이 BMP 글자 1개로 정규화되면 UTF-16 길이가 달라져 위치가 어긋난다.
   if (/[\ud800-\udbff]/.test(safeText) && stripInvisibleAndMarks(safeText) === safeText) {
     const starts = [];
     const ends = [];
@@ -547,6 +552,14 @@ function createTextViews(rawText, preStrippedUrls = false) {
   }
   for (let i = 0; i < mergedSingleKrEntries.length; i++) {
     pushWordEntry(mergedSingleKrEntries[i].word, mergedSingleKrEntries[i]);
+  }
+
+  const compactJamoOnly = krMapped.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g, '');
+  if (compactJamoOnly && /[ㄱ-ㅎ]/.test(compactJamoOnly) && /[ㅏ-ㅣ]/.test(compactJamoOnly)) {
+    const fullComposed = composeCompatibilityJamo(compactJamoOnly);
+    if (fullComposed && fullComposed !== compactJamoOnly) {
+      pushWordEntry(fullComposed, { start: 0, end: rawStr.length });
+    }
   }
 
   const krWords = [...wordEntryMap.keys()];
