@@ -176,8 +176,14 @@ class bareunMal {
       (item) => now - item.at <= this.contextWindowMs
     );
 
-    const joinedRecent = [...prevList.map((p) => p.text), String(text || '')].join(' ');
-    const splitBypassEval = prevList.length > 0 ? this._evaluate(joinedRecent) : null;
+    const cleanTail = [];
+    for (let i = prevList.length - 1; i >= 0; i--) {
+      if (prevList[i].score >= this.reviewThreshold) break;
+      cleanTail.unshift(prevList[i].text);
+    }
+
+    const joinedRecent = [...cleanTail, String(text || '')].join(' ');
+    const splitBypassEval = cleanTail.length > 0 ? this._evaluate(joinedRecent) : null;
 
     const recentViolations = prevList.filter((p) => p.score >= this.reviewThreshold).length;
     const escalationBoost = recentViolations > 0 ? Math.min(0.25, recentViolations * 0.1) : 0;
@@ -186,12 +192,14 @@ class bareunMal {
     let finalCategories = current.categories;
     let finalHits = current.hits;
     let finalSeverity = current.severity;
+    let splitMerged = false;
 
     if (splitBypassEval && splitBypassEval.score > finalScore) {
       finalScore = splitBypassEval.score;
       finalCategories = splitBypassEval.categories;
       finalHits = splitBypassEval.hits;
       finalSeverity = splitBypassEval.severity;
+      splitMerged = true;
     }
 
     if (finalScore > 0 && escalationBoost > 0) {
@@ -201,7 +209,7 @@ class bareunMal {
       else if (finalScore >= 0.65 && finalSeverity === 'low') finalSeverity = 'medium';
     }
 
-    prevList.push({ text: String(text || ''), score: current.score, at: now });
+    prevList.push({ text: String(text || ''), score: finalScore, at: now });
     if (prevList.length > 5) prevList.shift();
     this._userContextHistory.set(key, prevList);
 
@@ -220,7 +228,7 @@ class bareunMal {
       context: {
         ...current.context,
         recentViolations,
-        splitMerged: Boolean(splitBypassEval && splitBypassEval.score > current.score)
+        splitMerged
       }
     };
   }
