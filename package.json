@@ -1,6 +1,6 @@
 {
   "name": "bareun-mal",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "High-performance Korean-first & multilingual profanity detection and sanitization library with anti-bypass normalization",
   "main": "./src/index.js",
   "module": "./src/index.mjs",
