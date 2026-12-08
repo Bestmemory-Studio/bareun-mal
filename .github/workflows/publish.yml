@@ -1,4 +1,3 @@
-
 name: Publish Package to npm
 
 on:
@@ -24,22 +23,28 @@ jobs:
           node-version: '22.22.2'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Install npm for staged publishing
-        run: npm install -g npm@11.15.0
+      # Install the npm CLI tarball directly. This avoids the broken
+      # globally-installed npm's self-update/rebuild path seen in CI.
+      - name: Install staged-publishing npm CLI
+        run: |
+          mkdir -p "$RUNNER_TEMP/npm-cli"
+          curl -fsSL https://registry.npmjs.org/npm/-/npm-11.15.0.tgz -o "$RUNNER_TEMP/npm-11.15.0.tgz"
+          tar -xzf "$RUNNER_TEMP/npm-11.15.0.tgz" -C "$RUNNER_TEMP/npm-cli"
+          echo "NPM_CLI=$RUNNER_TEMP/npm-cli/package/bin/npm-cli.js" >> "$GITHUB_ENV"
 
-      - name: Check versions
+      - name: Check Node and npm versions
         run: |
           node --version
-          npm --version
+          node "$NPM_CLI" --version
 
       - name: Install dependencies
-        run: npm ci
+        run: node "$NPM_CLI" ci
 
       - name: Run tests
-        run: npm test
+        run: node "$NPM_CLI" test
 
       - name: Stage package on npm
-        run: npm stage publish
+        run: node "$NPM_CLI" stage publish
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
