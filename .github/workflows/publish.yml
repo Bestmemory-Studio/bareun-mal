@@ -24,13 +24,15 @@ jobs:
           node-version: '22.22.2'
           registry-url: 'https://registry.npmjs.org'
 
-      - name: Update npm CLI
-        run: npm install -g npm@latest
-
       - name: Check Node and npm versions
         run: |
           node --version
           npm --version
+
+      - name: Verify npm version
+        run: |
+          npm_version=$(npm --version)
+          node -e "if (parseInt(process.argv[1].split('.')[0]) < 11) process.exit(1)" "$npm_version"
 
       - name: Install dependencies
         run: npm ci
