@@ -1,3 +1,4 @@
+
 name: Publish Package to npm
 
 on:
@@ -20,8 +21,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.14.0'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Update npm CLI
+        run: npm install -g npm@latest
 
       - name: Install dependencies
         run: npm ci
@@ -29,8 +33,8 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Publish to npm
-        run: npm publish --provenance --access public
+      - name: Stage package on npm
+        run: npm stage publish
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
