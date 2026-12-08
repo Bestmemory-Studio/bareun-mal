@@ -57,6 +57,7 @@ const QWERTY_TO_KR = {
 
 const QWERTY_DIRECT_PROFANITY = new Map([
   ['tlqkf', { category: 'profanity', root: '시발' }],
+  ['tqkf', { category: 'profanity', root: '시발' }],
   ['qudtls', { category: 'profanity', root: '병신' }],
   ['wlfkf', { category: 'profanity', root: '지랄' }],
   ['torl', { category: 'profanity', root: '새끼' }],
@@ -847,6 +848,17 @@ function createTextViews(rawText, preStrippedUrls = false) {
     for (let i = 0; i < qwertySpans.length; i++) {
       const sp = qwertySpans[i];
       const hit = QWERTY_DIRECT_PROFANITY.get(sp.token.toLowerCase());
+      if (hit) {
+        const mapped = mapSp(laT, sp);
+        qwertyDirectHits.push({ ...hit, start: mapped.start, end: mapped.end });
+      }
+    }
+
+    // 한영타 사이에 숫자를 끼운 우회 (예: T1qkf) - 숫자를 제거한 토큰으로 재검사
+    const digitSplitSpans = extractTokenSpans(lookalikeNormalized, /[a-zA-Z]+(?:\d{1,2}[a-zA-Z]+)+/g);
+    for (const sp of digitSplitSpans) {
+      const joined = sp.token.replace(/\d/g, '').toLowerCase();
+      const hit = joined.length >= 4 ? QWERTY_DIRECT_PROFANITY.get(joined) : null;
       if (hit) {
         const mapped = mapSp(laT, sp);
         qwertyDirectHits.push({ ...hit, start: mapped.start, end: mapped.end });
