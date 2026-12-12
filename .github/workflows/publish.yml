@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.22.2'
+          node-version: '26.15.0'
           registry-url: 'https://registry.npmjs.org'
 
       # Install the npm CLI tarball directly. This avoids the broken
