@@ -10,4 +10,5 @@ coverage/
 .idea/
 *.tgz
 src/generated/
-*.txt
+dist/
+*.txt

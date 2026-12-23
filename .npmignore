@@ -1,6 +1,8 @@
 node_modules/
 scripts/
-test.js
+src/
+test/
+bench/
 *.test.js
 *.spec.js
 .gitignore
@@ -11,4 +13,4 @@ test.js
 coverage/
 *.log
 *.tgz
-*.txt
+*.txt

@@ -1,20 +1,26 @@
 {
   "name": "bareun-mal",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "High-performance Korean-first & multilingual profanity detection and sanitization library with anti-bypass normalization",
-  "main": "./src/index.js",
-  "module": "./src/index.mjs",
-  "types": "./index.d.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "import": "./src/index.mjs",
-      "require": "./src/index.js"
-    }
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "src/",
-    "index.d.ts"
+    "dist/",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
@@ -26,9 +32,11 @@
   "homepage": "https://github.com/Bestmemory-Studio/bareun-mal#readme",
   "scripts": {
     "build:dict": "node scripts/build-dictionary.js",
-    "prepublishOnly": "npm run build:dict",
-    "prepare": "node scripts/build-dictionary.js",
-    "test": "node test.js"
+    "build": "npm run build:dict && node scripts/build.js",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && vitest run",
+    "bench": "node bench/benchmark.js",
+    "prepare": "npm run build"
   },
   "keywords": [
     "bareun-mal",
@@ -47,5 +55,13 @@
     "비속어",
     "필터링"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=14"
+  }
 }

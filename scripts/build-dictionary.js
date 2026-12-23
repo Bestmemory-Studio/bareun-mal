@@ -1,6 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
+// 변형을 만들다 보면 나오는 정상 단어 (조카, 새기, 배치)
+const VARIANT_COLLISIONS = new Set(require('./variant-collisions.json'));
+
 const CHOSUNG = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 const JUNGSUNG = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅘ', 'ㅙ', 'ㅚ', 'ㅛ', 'ㅜ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅠ', 'ㅡ', 'ㅢ', 'ㅣ'];
 const JONGSUNG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -29,17 +32,6 @@ const VOWEL_SHIFTS = {
   'ㅣ': ['ㅢ', 'ㅟ', 'ㅚ', 'ㅐ']
 };
 
-const KR_PREFIXES = [
-  '개', '게', '씹', '개씹', '왕', '핵', '존나', '졸라', '개존나', '쫄라', '조낸', '존내',
-  '니미', '느그', '미친', '돌은', '병신', '게이', '레즈', '폭'
-];
-
-const KR_SUFFIXES = [
-  '놈', '년', '련', '뇬', '새끼', '쉐리', '색끼', '자식', '충', '질', '같', '같은',
-  '같은놈', '같은년', '짓', '거리', '티비', 'tv', '야', '아', '들', '놈들', '년들', '롬', '럼', '빨아',
-  '스럽', '스러운', '스럽다'
-];
-
 const EN_TO_KR_TRANSLITERATIONS = [
   '도그베이비', '도그벱', '선오브비치', '썬오브비치', '썬오브어비치', '마더파커', '마더퍼커',
   '왓더퍽', '왓더뻑', '홀리쉿', '홀리쉣', '불쉿', '불쉣', '애스홀', '에스홀', '덤애스', '덤에스',
@@ -61,7 +53,7 @@ const SEEDS = {
       '시발', '씨발', '시팔', '씨팔', '십팔', '슈발', '시벌', '씨벌', '시바', '씨바', '시방', '싯팔', '씹할', '쓋발', '싀발', '싀팔', '씌팔', '쉬팔', '슈팔', '시봘', '씨봘',
       '시부랄', '씨부랄', '쉬발', '쒸발', '씨불', '씌발', '야발', '씨파', '시파', '씨랼', '씨바알', '씨댕',
       '병신', '븅신', '빙신', '비응신', '뷰웅신', '병딱', '븅딱', '등신', '따까리', '빌어먹을', '염병', '엠병', '옘병', '뼝신', '븽신',
-      '새끼', '쌔끼', '썌끼', '세끼', '쉐끼', '색끼', '십새', '씹새', '땍끼', '쉐꺄', '색희', '새키', '십새끼', '씹새끼', '샊이', '썎이', '색기', '샊기', '썎기', '쒻', '싓', '싯', '썌쾨',
+      '새끼', '쌔끼', '썌끼', '세끼', '쉐끼', '색끼', '십새', '씹새', '땍끼', '쉐꺄', '색희', '새키', '십새끼', '씹새끼', '샊이', '썎이', '색기', '샊기', '썎기', '쒻', '싓', '썌쾨',
       '지랄', '찌랄', '지럴', '지롤', '쥐랄', '이지랄', '지랄맞', '지랄하', '짓랄', '짇랄', '제기랄', '육시랄', '육갑떨', '육갑하',
       '좆', '좃', '졷', '죶', '존나', '졸라', '존니', '조까', '좆까', '좃까', '졳까', '죶까', '좆같', '좃같', '조까튼', '좆가튼', '좆밥', '좃밥',
       '좆만이', '좆물', '좆대가리', '좆심', '좆집', '좆빨러',
@@ -73,13 +65,13 @@ const SEEDS = {
       '느그부모', '니부모', '느그어미', '느그아비', '니엄마', '니아빠', '니할미', '니할애비', '고아새끼', '고아년', '고아놈',
       '느금', '느금빠', '늑금마', '느개비', '너검엄빠', '줫까', '줫이나까', '좆이나까',
       '씹', '씹구멍', '씹년', '씹덕', '씨방새', '씹쓰레기', '씹지랄', '씹창', '씹치남', '십장생',
+      '씨부려', '씨부리', '조카튼', '샛끼', '색히', '색키', '쌕끼', '섀끼', '셰끼', '좆소', '좆됐', '좆되', '좆됨', '좃망', '좆망', '존만', '족같', '쓰벌', '쓰발', '스벌', '시펄', '씨펄', '쒸벌', '씨뻘', '쒸펄', '니애미', '느금마', '앰창', '개새끼', '개색기', '개섹기', '개세끼', '개쉐이', '개쉐리', '미친놈', '미친년', '썅것', '쌍놈', '병쉰', '븅쉰', '빙쉰', '병싄', '지뢀', '쥐럴', '존내', '조낸', '쫀나', '졸나',
       ...EN_TO_KR_TRANSLITERATIONS
     ],
     chosung: [
       'ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅄ', 'ㅅㄲ', 'ㅆㄲ', 'ㅈㄹ', 'ㅇㅈㄹ', 'ㅈㄲ', 'ㅈㄴ',
       'ㄴㄱㅁ', 'ㄴㅇㅁ', 'ㄴㄱㅃ', 'ㄴㅇㅂ', 'ㅇㅁㅊ', 'ㄲㅈ', 'ㄷㅊ', 'ㅁㅊ', 'ㅆㅍ', 'ㅅㅍ', 'ㅇㅁㄷ', 'ㅇㅂㄷ', 'ㄷㅅ', 'ㄴㄱㅂ'
     ],
-    expandAffixes: true,
     expandPhonetics: true
   },
   slang: {
@@ -92,10 +84,10 @@ const SEEDS = {
       '당나귀사촌', '닭대가리', '새대가리', '돌대가리', '돼지새끼', '되놈', '떙중', '땡추', '떨거지', '똘마니', '똘추', '똥개', '띨빵', '띨띨이', '딸피',
       '렉카충', '맹추', '말하는가축', '망나니', '망할놈', '매국노', '반푼이', '밴댕이소갈딱지', '불한당', '비틱', '빠가', '빡추', '삐꾸',
       '상폐녀', '얼간이', '여편네', '오랑캐', '쥐새끼', '짜져있어', '째져있어', '쩌리', '쫄보', '찌질이', '찌랭이', '찐찌버거', '처먹다', '추남', '추녀',
-      '폐급', '폐녀자', '허세충', '허접쓰레기', '호랑말코', '흑돼지'
+      '폐급', '폐녀자', '허세충', '허접쓰레기', '호랑말코',
+      '쓰레기새끼', '쓰레기같은', '인간쓰레기', '미친새끼', '떡치', '싸지르', '머가리', '대갈통', '기레기', '개독', '개빡', '개역겹', '꼬라지', '병맛'
     ],
     chosung: ['ㄷㅊ', 'ㅁㅊ', 'ㄲㅈ', 'ㅆㄱㅈ'],
-    expandAffixes: true,
     expandPhonetics: false
   },
   sexual: {
@@ -113,7 +105,6 @@ const SEEDS = {
       '육변기', '화냥년', '환향녀', '후빨', '양공주', '논다니'
     ],
     chosung: ['ㅅㅅ', 'ㅇㄷ', 'ㅈㅇ', 'ㅂㅈ', 'ㅈㅈ', 'ㄲㅊ', 'ㅇㄴㅎ', 'ㅈㄲ', 'ㅍㅅ', 'ㅅㅋㅅ'],
-    expandAffixes: true,
     expandPhonetics: false
   },
   hate: {
@@ -132,7 +123,6 @@ const SEEDS = {
       '정게할배', '파오후', '쿰척쿰척', '폭동절', '혁명절', '호떡절', '압력절', '나거한', '혼모노', '훔바훔바'
     ],
     chosung: ['ㅎㄴ', 'ㅌㄸ', 'ㄱㅅㅊ', 'ㅉㄲ', 'ㅉㅂㄹ', 'ㅇㅂㅊ', 'ㄴㄷㅎ', 'ㅁㅈㅎ', 'ㄴㄷㅆ'],
-    expandAffixes: true,
     expandPhonetics: false
   },
   english: {
@@ -145,8 +135,7 @@ const SEEDS = {
       'shutup', 'piss', 'pissed', 'slutty', 'whorish', 'asswipe', 'dickhead', 'cockhead', 'shithead', 'fuckface',
       'boobs', 'tits', 'titties', 'nipple', 'orgasm', 'masturbate', 'erection', 'horny', 'cumshot', 'deepthroat'
     ],
-    shortCodes: ['wtf', 'stfu', 'gtfo', 'lmfao', 'omfg', 'af', 'mf', 'sob', 'pos', 'kys', 'milf', 'dilf', 'bbc', 'bdsm', 'smh', 'nsfw'],
-    expandAffixes: true
+    shortCodes: ['wtf', 'stfu', 'gtfo', 'lmfao', 'omfg', 'af', 'mf', 'sob', 'pos', 'kys', 'milf', 'dilf', 'bbc', 'bdsm', 'smh', 'nsfw']
   },
   japanese: {
     roots: [
@@ -163,11 +152,11 @@ const SEEDS = {
   },
   chinese: {
     roots: [
-      '操你妈', '草你妈', '肏你妈', '操你娘', '草泥马', '艹你妈', '我操', '卧槽', '我草', '你妈逼', '尼玛逼', '妈逼', '傻逼', '煞笔', '沙比', 'sb',
+      '操你妈', '草你妈', '肏你妈', '操你娘', '草泥马', '艹你妈', '我操', '卧槽', '我草', '你妈逼', '尼玛逼', '妈逼', '傻逼', '煞笔', '沙比',
       '牛逼', '装逼', '逼样', '贱人', '贱货', '婊子', '妓女', '荡妇', '破鞋', '臭婊子', '狗娘养', '王八蛋', '混蛋', '混账',
       '去死', '死全家', '全家死光', '死妈', '司马', '死爹', '孤儿', '脑残', '智障', '弱智', '白痴', '蠢货', '蠢猪', '废物', '垃圾',
       '滚蛋', '滚开', '闭嘴', '放屁', '狗屁', '吃屎', '吃大便', '畜生', '禽兽', '杂种', '杂碎', '野种', '私生子',
-      '鸡巴', '几把', 'jb', '屌', '吊毛', '阴茎', '阴道', '淫荡', '强奸', '轮奸', '自慰', '打飞机', '口交', '肛交', '做爱', '色情', '黄片',
+      '鸡巴', '几把', '屌', '吊毛', '阴茎', '阴道', '淫荡', '强奸', '轮奸', '自慰', '打飞机', '口交', '肛交', '做爱', '色情', '黄片',
       '台巴子', '支那', '鬼子', '小日本', '棒子', '高丽棒子', '黑鬼', '尼哥', '阿三', '红卫兵', '汉奸', '卖国贼'
     ]
   },
@@ -246,7 +235,7 @@ const SAFE_WHITELIST = new Set([
   'hell', 'hello', 'shell', 'shello', 'therapist', 'grape', 'drape', 'scrape',
   'con', 'cons', 'icon', 'icons', 'second', 'economy', 'contact', 'content', 'control', 'context', 'concept', 'continue',
   'pau', 'saopaulo', 'cu', 'cubic', 'cute', 'cup', 'cut', 'culture', 'current', 'custom', 'customer', 'focus', 'document',
-  'pd', 'pdf', 'update', 'sb', 'usb'
+  'pd', 'pdf', 'update', 'usb'
 ]);
 
 function composeSyllable(choIdx, jungIdx, jongIdx) {
@@ -298,7 +287,8 @@ function generateEnglishVariants(root) {
   const variants = new Set([root]);
 
   const noVowels = root[0] + root.slice(1).replace(/[aeiou]/g, '');
-  if (noVowels.length >= 3) {
+  // 3글자는 twt, spc, cnt 같은 약어와 겹쳐서 제외
+  if (noVowels.length >= 4) {
     variants.add(noVowels);
   }
 
@@ -339,35 +329,26 @@ function buildAllDictionaries() {
     exceptions: [...SAFE_WHITELIST]
   };
 
+  // 개-, -놈, -새끼 등은 lexicon.ts의 PREFIX_RE, SUFFIX_RE에서 처리
+  const variants = { profanity: {}, slang: {}, sexual: {}, hate: {} };
   for (const cat of ['profanity', 'slang', 'sexual', 'hate']) {
     const cfg = SEEDS[cat];
-
-    for (const ch of cfg.chosung || []) {
-      output[cat].add(ch);
+    for (const word of [...(cfg.chosung || []), ...cfg.roots]) {
+      if (!SAFE_WHITELIST.has(word)) output[cat].add(word);
     }
-
-    for (const root of cfg.roots) {
-      const baseForms = cfg.expandPhonetics
-        ? generateKoreanPhoneticVariants(root)
-        : [root];
-
-      for (const base of baseForms) {
-        if (!SAFE_WHITELIST.has(base)) {
-          output[cat].add(base);
-        }
-
-        if (cfg.expandAffixes && base.length >= 2) {
-          for (const pre of KR_PREFIXES) {
-            const w1 = `${pre}${base}`;
-            if (!SAFE_WHITELIST.has(w1)) output[cat].add(w1);
-          }
-
-          for (const suf of KR_SUFFIXES) {
-            const w2 = `${base}${suf}`;
-            if (!SAFE_WHITELIST.has(w2)) output[cat].add(w2);
-          }
-        }
-      }
+  }
+  const allRoots = new Set(['profanity', 'slang', 'sexual', 'hate'].flatMap((c) => [...output[c]]));
+  const seenVariants = new Set();
+  for (const cat of ['profanity', 'slang', 'sexual', 'hate']) {
+    if (!SEEDS[cat].expandPhonetics) continue;
+    for (const root of SEEDS[cat].roots) {
+      if (root.length < 2) continue;
+      const list = generateKoreanPhoneticVariants(root).filter((v) => {
+        if (allRoots.has(v) || seenVariants.has(v) || SAFE_WHITELIST.has(v) || VARIANT_COLLISIONS.has(v)) return false;
+        seenVariants.add(v);
+        return true;
+      });
+      if (list.length > 0) variants[cat][root] = list.join(' ');
     }
   }
 
@@ -407,6 +388,7 @@ function buildAllDictionaries() {
     slang: [...output.slang],
     sexual: [...output.sexual],
     hate: [...output.hate],
+    variants,
     exceptions: output.exceptions
   };
 
@@ -433,6 +415,7 @@ function buildAllDictionaries() {
     slang: koData.slang.length,
     sexual: koData.sexual.length,
     hate: koData.hate.length,
+    phoneticVariants: seenVariants.size,
     english: enData.english.length,
     japanese: intlData.japanese.length,
     chinese: intlData.chinese.length,
@@ -445,4 +428,6 @@ function buildAllDictionaries() {
   });
 }
 
-buildAllDictionaries();
+if (require.main === module) buildAllDictionaries();
+
+module.exports = { SEEDS, generateKoreanPhoneticVariants };

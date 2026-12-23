@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/bareun-mal.svg)](https://www.npmjs.com/package/bareun-mal)
 [![npm downloads](https://img.shields.io/npm/dm/bareun-mal.svg)](https://www.npmjs.com/package/bareun-mal)
 [![license](https://img.shields.io/npm/l/bareun-mal.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](./index.d.ts)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](./src/types.ts)
 
 **Bareun-mal (바른말)** is a fast, zero-dependency JavaScript & TypeScript profanity filter library built for Korean, English, and multilingual text moderation. It blocks Jamo splitting, QWERTY typos, leetspeak, symbols, emojis, and Discord emoji codes while protecting normal words from false positives.
 
@@ -87,26 +87,50 @@ client.on('messageCreate', async (message) => {
 });
 ```
 ### 5. TypeScript
-```js
-import bareunMal, { FilterResult, CleanResult } from 'bareun-mal';
+```ts
+import bareunMal, { type FilterOptions, type FilterResult } from 'bareun-mal';
 
-const filter = new bareunMal({ preset: 'ko-en' });
-const check: FilterResult = filter.checkSync('tlqkf');
-const clean: CleanResult = filter.cleanSync('tlqkf', { mode: 'mask' });
+const options: FilterOptions = { preset: 'ko-en' };
+const filter = new bareunMal(options);
+const result: FilterResult = filter.checkSync('야 시1발 뭐해');
+
+result.isProfane; // true
+result.masked;    // '야 *** 뭐해'
+result.matches;   // [{ word: '시1발', root: '시발', category: 'profanity', start: 2, end: 5, ... }]
 ```
+`text.slice(start, end)` gives `word`.
+
+### 6. Strict mode
+Words like `쓰레기`, `지루하다`, `콘돔`, `나치` and `BBC` show up in ordinary text, so they get a low score and are not blocked. Set `strict: true` to block them too.
+```js
+new bareunMal().checkSync('영화가 지루하다').isProfane;                 // false (action: 'review')
+new bareunMal({ strict: true }).checkSync('영화가 지루하다').isProfane; // true
+```
+`18`, `ss`, `sb`, `tq`, `wf` and `tr` are blocked only when they are the whole message, so `18세` and `SS501` pass. Use `exceptions: ['18']` to allow one.
+
 ---
 
 ## Features & Benchmark
 
-* **Anti-Bypass:** Jamo separation (`ㅅ ㅣ ㅂ ㅏ ㄹ`), phonetic shifts (`싯팔`, `시봘`), QWERTY typos (`tlqkf`), leetspeak (`시8놈`, `a$$hole`), control characters, emojis (`🖕`), and Discord emoji codes (`:middle_finger:`, `<:fuck:123>`).
-* **Accuracy & Speed:** `100.00%` passed on 1,564 test cases (`~26,000 ops/sec`, `0` external dependencies).
+* **Anti-Bypass:** Jamo separation (`ㅅ ㅣ ㅂ ㅏ ㄹ`), phonetic shifts (`싯팔`, `시봘`), QWERTY typos (`tlqkf`), leetspeak (`시8놈`, `a$$hole`), zero-width and full-width characters, emojis (`🖕`), and Discord emoji codes (`:middle_finger:`, `<:fuck:123>`).
+* **Word boundaries:** `시 발` is blocked, `수뇌부 모집` and `다시 발송` are not.
+
+`npm run bench` on Node 22:
+
+| Input | 1.3.2 | current |
+|---|---|---|
+| Initialization | 505 ms | 22 ms |
+| Chat message | 0.082 ms | 0.015 ms |
+| 10,000 chars | 16.0 ms | 3.2 ms |
+| 50,000 chars | 108 ms | 18.8 ms |
 
 ---
 
-## Test
+## Development
 ```bash
-npm run build:dict
-npm test
+npm install        # also builds dist/
+npm test           # build + type check + vitest
+npm run bench -- <path to an older entry file>
 ```
 
 ## License
