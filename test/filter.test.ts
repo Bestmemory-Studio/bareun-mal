@@ -18,6 +18,7 @@ describe('오탐 방지', () => {
     '보지 못했다', '자지 않고 공부했다', 'TV를 보지 그래', '목을 졸라', '불이 꺼져 있다', '껌을 씹는다', '영향을 미친 사건', '가방을 뒤져 보았다',
     // 부분 문자열
     '개발기간 연장', '출발기차', '전염병 예방', '자위대 파견', '한남대교', '소년들 모두', '어금니아빠', '사재기해서', '조까지 접수',
+    '잼민이', '요즘 잼민이들이 많네', '우리 동네 잼민이 귀엽다',
     '고양이가 새끼를 낳았다', '새끼손가락', '하루 세 끼를 먹는다', '우리 새끼 최고',
     // 숫자, 영문, 한자, 자음 나열
     '18세', '2018년', '18번 문제', 'SS501 콘서트', 'a55 도로', '455', 'y = 5*x', 'a{ss}', 'snake_1_name', 'USB 메모리', 'BBC 뉴스', 'TRT는 방송국이다',
@@ -56,7 +57,7 @@ describe('우회 감지', () => {
     // 한영타
     'tlqkf 진짜', 'Tlqkf', 'T1qkf련아', 'qudtls', 'тlqkf',
     // 문맥
-    '야 십팔', '십팔놈아', '병신년아', '시발점 같은 놈', '이 세끼야', '니 애미', '쓰레기새끼',
+    '야 십팔', '십팔놈아', '병신년아', '시발점 같은 놈', '이 세끼야', '니 애미', '쓰레기새끼', '잼민이새끼',
     // 영문
     'what the fuck', 'fúck you', 'f,uck you', 'f u c k', 'fuuuuck', 'b1tch', 'sh!t', 'a$$hole', 'ＦＵＣＫ', 'ⓕⓤⓒⓚ', '𝐟𝐮𝐜𝐤', 'fuсk',
     // 기타 언어
@@ -105,6 +106,7 @@ describe('결과 형식', () => {
     const r = filter.checkSync('영화가 지루하다');
     expect([r.isProfane, r.action]).toEqual([false, 'review']);
     expect(new bareunMal({ strict: true }).checkSync('영화가 지루하다').isProfane).toBe(true);
+    expect(new bareunMal({ strict: true }).checkSync('잼민이').isProfane).toBe(true);
   });
 
   it('빈 값, null, 숫자', () => {
