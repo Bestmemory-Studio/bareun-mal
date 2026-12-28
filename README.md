@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:2f7fe6,100:7dbcff&height=200&section=header" width="100%" alt="" />
+</p>
+
 <h1 align="center">바른말</h1>
 
 <p align="center">
@@ -209,3 +213,7 @@ Please report bugs and ideas in [Issues](https://github.com/Bestmemory-Studio/ba
 ## 라이선스 · License
 
 [MIT](./LICENSE) © 2026 Bestmemory Studio
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:2f7fe6,100:7dbcff&height=110&section=footer" width="100%" alt="" />
+</p>
