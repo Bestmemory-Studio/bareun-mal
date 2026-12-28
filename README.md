@@ -1,21 +1,42 @@
-# bareun-mal
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:2f7fe6,100:7dbcff&height=200&section=header" width="100%" alt="" />
+</p>
 
-[![npm version](https://img.shields.io/npm/v/bareun-mal.svg)](https://www.npmjs.com/package/bareun-mal)
-[![npm downloads](https://img.shields.io/npm/dm/bareun-mal.svg)](https://www.npmjs.com/package/bareun-mal)
-[![license](https://img.shields.io/npm/l/bareun-mal.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](./src/types.ts)
+<h1 align="center">바른말</h1>
 
-**Bareun-mal (바른말)** is a fast, zero-dependency JavaScript & TypeScript profanity filter library built for Korean, English, and multilingual text moderation. It blocks Jamo splitting, QWERTY typos, leetspeak, symbols, emojis, and Discord emoji codes while protecting normal words from false positives.
+<p align="center">
+  <b>한국어·영어 비속어를 빠르게 걸러내는 의존성 없는 JavaScript / TypeScript 라이브러리</b><br />
+  A fast, zero-dependency profanity filter for Korean, English and multilingual text.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/bareun-mal"><img src="https://img.shields.io/npm/v/bareun-mal?color=5aa2ff&logo=npm&labelColor=29292d" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/bareun-mal"><img src="https://img.shields.io/npm/dm/bareun-mal?color=5aa2ff&labelColor=29292d" alt="npm downloads" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/bareun-mal?color=5aa2ff&labelColor=29292d" alt="license" /></a>
+  <a href="./src/types.ts"><img src="https://img.shields.io/badge/TypeScript-Ready-3178c6?logo=typescript&logoColor=white&labelColor=29292d" alt="TypeScript" /></a>
+  <img src="https://img.shields.io/badge/dependencies-0-5aa2ff?labelColor=29292d" alt="zero dependencies" />
+</p>
+
+<p align="center">
+  <a href="#-installation">설치</a> ·
+  <a href="#-simple-usage">사용법</a> ·
+  <a href="#-features--benchmark">특징</a> ·
+  <a href="#-development">개발</a>
+</p>
 
 ---
 
-## Installation
+**Bareun-mal (바른말)** blocks Jamo splitting, QWERTY typos, leetspeak, symbols, emojis, and Discord emoji codes while protecting normal words from false positives.
+
+---
+
+## 📦 Installation
 ```bash
 npm install bareun-mal
 ```
 ---
 
-## Simple Usage
+## 🚀 Simple Usage
 
 ### 1. Basic Detection (`checkSync`)
 ```js
@@ -110,7 +131,7 @@ new bareunMal({ strict: true }).checkSync('영화가 지루하다').isProfane; /
 
 ---
 
-## Features & Benchmark
+## ✨ Features & Benchmark
 
 * **Anti-Bypass:** Jamo separation (`ㅅ ㅣ ㅂ ㅏ ㄹ`), phonetic shifts (`싯팔`, `시봘`), QWERTY typos (`tlqkf`), leetspeak (`시8놈`, `a$$hole`), zero-width and full-width characters, emojis (`🖕`), and Discord emoji codes (`:middle_finger:`, `<:fuck:123>`).
 * **Word boundaries:** `시 발` is blocked, `수뇌부 모집` and `다시 발송` are not.
@@ -126,13 +147,17 @@ new bareunMal({ strict: true }).checkSync('영화가 지루하다').isProfane; /
 
 ---
 
-## Development
+## 🛠 Development
 ```bash
 npm install        # also builds dist/
 npm test           # build + type check + vitest
 npm run bench -- <path to an older entry file>
 ```
 
-## License
+## 📄 License
 
 MIT License
+
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:2f7fe6,100:7dbcff&height=110&section=footer" width="100%" alt="" />
+</p>
