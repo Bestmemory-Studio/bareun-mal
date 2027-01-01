@@ -19,6 +19,7 @@ export const PRIORITY: Readonly<Record<FilterCategory, number>> = {
  * 평범한 글에도 나오는 단어. 점수를 깎아서 차단은 안 되게 한다. (strict면 차단)
  */
 export const AMBIGUOUS_WORDS = wordSet(`
+  대가리 대갈
   게이 레즈 레즈비언 니가 내가 너가 네가 우리가 고추
   지루 쓰레기 조선족 노인네 잼민 잼민이 지체장애 장님 벙어리 귀머거리 절름발이 애자 고자 튀기 나치 간나 홍어 통구이 감자국 워마드 메갈리아 왜놈 양키
   오랑캐 망나니 매국노 얼간이 여편네 주둥이 똥개 쪼다 추남 추녀 맹추 호구 불한당 떨거지 뒤지 병맛 재기해
@@ -97,6 +98,9 @@ export const VARIANT_SUFFIX_RE = /^(?:들|놈|년|련|새끼|같은|같)*(?:아|
 export const SPACED_SUFFIX_RE = /^(?:놈|년|련|롬|새끼|새키|것|거|들|같은|같)*(?:아|야|네|임|이네|이야|아들아)?[ㄱ-ㅎㅏ-ㅣ]*$/;
 /** 욕일 때만 붙는 뒷말 */
 export const INSULT_TAIL_RE = /^(?:놈|년(?!도)|련|새끼|새키|롬|럼|아$|같은|것들|[ㅋㅎㅠㅜㄴㄹㅇ])/;
+
+/** 뒤에 뭐가 붙어도 strict에서만 잡는다. '이건 멸치 대가리야' */
+export const STRICT_ONLY_WORDS = wordSet('대가리 대갈');
 
 /** AMBIGUOUS_WORDS라도 뒤에 이게 붙으면 욕 (쓰레기새끼, 홍어야) */
 export const INSULTING_SUFFIX_RE = /^(?:야$|야[ㅋㅎ]|들아|놈|년(?!도|간)|새끼|새키|같은\s?(?:놈|년|새끼)|충$|충들)/;

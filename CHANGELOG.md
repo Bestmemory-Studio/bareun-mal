@@ -14,6 +14,7 @@
 - 배포 파일 위치 `src/` → `dist/`
 
 ### 추가
+- `대가리`, `대갈`은 `strict: true`일 때만 차단 (`돌대가리`, `대갈통` 등은 그대로 항상 차단)
 - `checkSync` 결과에 `matches`, `masked`
 - `cleanSync` 결과에 `matches`
 - `strict` 옵션

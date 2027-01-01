@@ -115,6 +115,18 @@ describe('결과 형식', () => {
   });
 });
 
+describe('대가리', () => {
+  const strict = new bareunMal({ strict: true });
+  it.each(['생선 대가리', '이건 멸치 대가리야', '콩나물 대가리를 떼다', '니 대가리', '대갈'])('strict에서만: %s', (text) => {
+    expect(blocked(text)).toBe(false);
+    expect(strict.checkSync(text).isProfane).toBe(true);
+  });
+  it.each(['돌대가리', '새대가리', '빡대가리', '대갈통', '대가리새끼'])('항상: %s', (text) => {
+    expect(blocked(text)).toBe(true);
+  });
+  it('대갈못은 통과', () => expect(strict.checkSync('대갈못을 박다').isProfane).toBe(false));
+});
+
 describe('API', () => {
   it('단어, 예외 추가/제거', () => {
     const f = new bareunMal({ customWords: { slang: ['추가비속어'] }, exceptions: ['허용할단어'] });

@@ -2,7 +2,7 @@ import { AhoCorasick } from './aho-corasick';
 import {
   ALL_CATEGORIES, AMBIGUOUS_WORDS, BUILTIN_ENGLISH, CATEGORY_WEIGHTS, CORE_FAMILIES, EXTRA_EXCEPTIONS, GUARDS, DISTINCT_WORDS, IGNORED_WORDS, INSULTING_SUFFIX_RE, INSULT_TAIL_RE,
   INTERJECTION_RE, LEFT_BOUNDED, NEEDS_PREFIX, NO_SPACE_JOIN, PREFIX_RE, PRIORITY, QWERTY_DIRECT, REVERSED_WORDS, ROMANIZED, SAFE_CHOSUNG, SAFE_ENGLISH,
-  SOLO_SHORTHAND, SPACED_SUFFIX_RE, STRONG_CHOSUNG, STRONG_ENGLISH, SUFFIX_RE, VARIANT_SUFFIX_RE, VERB_STEMS, VERB_TAIL_RE
+  SOLO_SHORTHAND, STRICT_ONLY_WORDS, SPACED_SUFFIX_RE, STRONG_CHOSUNG, STRONG_ENGLISH, SUFFIX_RE, VARIANT_SUFFIX_RE, VERB_STEMS, VERB_TAIL_RE
 } from './lexicon';
 import type { GuardContext } from './lexicon';
 import {
@@ -495,7 +495,7 @@ function evaluateKorean(safe: string, index: CompiledIndex, out: Collector, isAm
       if (onlyWhen && !onlyWhen(i, j)) return;
       if (!acceptKorean(entry, view, base, i, j)) return;
       const method = matchedBy ?? (entry.kind === 'variant' ? 'phonetic' : 'exact');
-      out.add(entry.category, entry.root, method, entry.kind === 'variant' ? Math.min(multiplier, 0.95) : multiplier, view.start(i), view.end(j - 1), isAmbiguous(entry) && !INSULTING_SUFFIX_RE.test(readSuffix(view, j)));
+      out.add(entry.category, entry.root, method, entry.kind === 'variant' ? Math.min(multiplier, 0.95) : multiplier, view.start(i), view.end(j - 1), isAmbiguous(entry) && (STRICT_ONLY_WORDS.has(entry.root) || !INSULTING_SUFFIX_RE.test(readSuffix(view, j))));
     });
   };
 
