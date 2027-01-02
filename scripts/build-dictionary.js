@@ -283,6 +283,15 @@ function generateKoreanPhoneticVariants(word) {
   return [...variants];
 }
 
+// 접미사를 붙이다 보면 나오는 정상 단어 (spic+y, cock+er)
+const ENGLISH_COLLISIONS = new Set([
+  'spices', 'spiced', 'spicing', 'spicer', 'spicers', 'spicy', 'spicie',
+  'cocky', 'cockie', 'cocked', 'cocking', 'cocker', 'cockers',
+  'dicky', 'dickie', 'dicker', 'dickers',
+  'tramped', 'tramping', 'tramper', 'trampers', 'trampy', 'trampie',
+  'pricked', 'pricking', 'pricker', 'prickers', 'pricky', 'prickie'
+]);
+
 function generateEnglishVariants(root) {
   const variants = new Set([root]);
 
@@ -361,7 +370,7 @@ function buildAllDictionaries() {
   for (const root of SEEDS.english.roots) {
     const forms = generateEnglishVariants(root);
     for (const f of forms) {
-      if (!SAFE_WHITELIST.has(f)) {
+      if (!SAFE_WHITELIST.has(f) && !ENGLISH_COLLISIONS.has(f)) {
         output.english.add(f);
       }
     }

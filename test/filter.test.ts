@@ -33,7 +33,7 @@ describe('오탐 방지', () => {
 });
 
 describe('ㅅㅅ 감지', () => {
-  it.each(['ㅅㅅ', 'ㅅㅅㅅㅅ', 'ㅅ ㅅ', 'ㅅ_ㅅ', 'ㅅ.ㅅ', 'ㅅ-ㅅ', 'ㅅ1ㅅ', 'ㅅ\u200Bㅅ', 'ㅅㅅㅋㅋ', '오늘 ㅅㅅ 각', 'ㅅㅅ하자', 'ss', 'ｓｓ', 'ㅅs', '\u1109\u1109'])('%j', (text) => {
+  it.each(['ㅅㅅ', 'ㅅㅅㅅㅅ', 'ㅅ ㅅ', 'ㅅ_ㅅ', 'ㅅ.ㅅ', 'ㅅ-ㅅ', 'ㅅ1ㅅ', 'ㅅ\u200Bㅅ', 'ㅅㅅㅋㅋ', '오늘 ㅅㅅ 각', 'ㅅㅅ하자', 'ㅅs', '\u1109\u1109'])('%j', (text) => {
     const r = filter.checkSync(text);
     expect(r.isProfane).toBe(true);
     expect(r.categories).toContain('sexual');
@@ -45,7 +45,7 @@ describe('우회 감지', () => {
     // 공백·기호
     '시 발', '시.발', '시@발', '시~~발', '시🔥발', 'ㅅ-ㅂ', 'ㅅ ㅂ', 'ㅅ ㅣ ㅂ ㅏ ㄹ', '병 신', '병.신', '개 새 끼', '개.새.끼', '개새 끼야', '시\n발',
     // 숫자·영문
-    '시1발', 'ㅅ1ㅂ', 'ㅂ1ㅅ', 'ㅅlㅂ', '병1신', '시8놈', '18', '１８', '18놈아', '아 18 진짜', 'sb', 'ㅅb', 'sibal', '시x발',
+    '시1발', 'ㅅ1ㅂ', 'ㅂ1ㅅ', 'ㅅlㅂ', '병1신', '시8놈', '18놈아', '아 18 진짜', 'ㅅb', 'sibal', '시x발',
     // 제로폭·제어 문자
     '시\u200B발', '시\u200C\u200D발', '\uFEFF병\u2060신', '시\u00AD발',
     // 반복·연장
@@ -175,5 +175,34 @@ describe('API', () => {
     expect(f.getUserContext('u1', 2000)).toHaveLength(2);
     f.clearUserContext('u1');
     expect(f.getUserContext('u1', 2000)).toEqual([]);
+  });
+});
+
+describe('오탐 수정', () => {
+  const strict = new bareunMal({ strict: true });
+
+  it.each([
+    'I love spicy food', 'add more spices', 'the spiced tea', 'a cocky attitude', 'a cocker spaniel', 'half cocked',
+    'dicker over the price', 'a dicky bow tie', 'she tramped home', 'a pricky plant',
+    '5개년 계획 발표', '3개년 로드맵', '10개년 계획', '엄마없이 혼자 잘 자랐다', '아빠없이 크는 아이',
+    '불알친구 만났어', '불알 친구', '부랄 친구', '페도라 모자 샀어', '증권사 애널 분석', '애널 보고서',
+    'バカンスに行く', '미친 퀄리티'
+  ])('통과: %s', (text) => {
+    expect(filter.checkSync(text).isProfane).toBe(false);
+  });
+
+  it.each([
+    '18', '１８', 'ss', 'ｓｓ', 'sb', '쫄보', '개드립', '꼴통', '폐급', '기레기', '렉카충', '찌질이', '싸가지', '깝죽', '개소리', '엿먹어',
+    '삼엽충 화석', '버팔로 윙', '똥꼬', '똥구멍', 'ゴミ箱'
+  ])('strict에서만: %s', (text) => {
+    expect(filter.checkSync(text).isProfane).toBe(false);
+    expect(strict.checkSync(text).isProfane).toBe(true);
+  });
+
+  it.each([
+    'cock', 'dick', 'prick', 'tramp stamp you whore', '1818', 'tq', '개년아', '이 개년',
+    '엄마없는 새끼', '아빠없는 놈', '이 꼴통새끼', '미친놈', '애미없이 자란'
+  ])('계속 차단: %s', (text) => {
+    expect(filter.checkSync(text).isProfane).toBe(true);
   });
 });

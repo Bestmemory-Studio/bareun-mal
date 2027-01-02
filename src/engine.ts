@@ -2,7 +2,7 @@ import { AhoCorasick } from './aho-corasick';
 import {
   ALL_CATEGORIES, AMBIGUOUS_WORDS, BUILTIN_ENGLISH, CATEGORY_WEIGHTS, CORE_FAMILIES, EXTRA_EXCEPTIONS, GUARDS, DISTINCT_WORDS, IGNORED_WORDS, INSULTING_SUFFIX_RE, INSULT_TAIL_RE,
   INTERJECTION_RE, LEFT_BOUNDED, NEEDS_PREFIX, NO_SPACE_JOIN, PREFIX_RE, PRIORITY, QWERTY_DIRECT, REVERSED_WORDS, ROMANIZED, SAFE_CHOSUNG, SAFE_ENGLISH,
-  SOLO_SHORTHAND, STRICT_ONLY_WORDS, SPACED_SUFFIX_RE, STRONG_CHOSUNG, STRONG_ENGLISH, SUFFIX_RE, VARIANT_SUFFIX_RE, VERB_STEMS, VERB_TAIL_RE
+  SOLO_SHORTHAND, STRICT_SOLO, STRICT_ONLY_WORDS, SPACED_SUFFIX_RE, STRONG_CHOSUNG, STRONG_ENGLISH, SUFFIX_RE, VARIANT_SUFFIX_RE, VERB_STEMS, VERB_TAIL_RE
 } from './lexicon';
 import type { GuardContext } from './lexicon';
 import {
@@ -451,7 +451,7 @@ export function evaluateText(input: unknown, index: CompiledIndex, options: Eval
   const soloEntry = solo?.[1] ? SOLO_SHORTHAND.get(solo[1]) : undefined;
   if (solo?.[1] && soloEntry && !index.exceptionSet.has(solo[1])) {
     const at = foldedLower.indexOf(solo[1]);
-    out.add(soloEntry.category, soloEntry.root, 'bypass', 0.9, at, at + solo[1].length, false);
+    out.add(soloEntry.category, soloEntry.root, 'bypass', 0.9, at, at + solo[1].length, STRICT_SOLO.has(solo[1]));
   }
 
   if (korean) {

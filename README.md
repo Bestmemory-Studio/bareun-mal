@@ -128,9 +128,9 @@ Words like `쓰레기`, `지루하다`, `콘돔`, `나치` and `BBC` show up in 
 new bareunMal().checkSync('영화가 지루하다').isProfane;                 // false (action: 'review')
 new bareunMal({ strict: true }).checkSync('영화가 지루하다').isProfane; // true
 ```
-`18`, `ss`, `sb`, `tq`, `wf`, `tr`은 메시지 전체가 그 글자일 때만 차단하므로 `18세`나 `SS501`은 통과합니다. 허용하려면 `exceptions: ['18']`처럼 지정하세요.
+`tq`, `wf`, `tr`, `1818`은 메시지 전체가 그 글자일 때만 차단합니다. `18`, `ss`, `sb`는 나이, 번호, 약어로도 흔해서 `strict: true`일 때만 차단합니다. 허용하려면 `exceptions: ['tq']`처럼 지정하세요.
 
-`18`, `ss`, `sb`, `tq`, `wf` and `tr` are blocked only when they are the whole message, so `18세` and `SS501` pass. Use `exceptions: ['18']` to allow one.
+`tq`, `wf`, `tr` and `1818` are blocked only when they are the whole message. `18`, `ss` and `sb` are common as ages, numbers and abbreviations, so they are blocked only with `strict: true`. Use `exceptions: ['tq']` to allow one.
 
 ### 디스코드 봇 · Discord Bot
 

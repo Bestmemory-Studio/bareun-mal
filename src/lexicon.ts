@@ -20,6 +20,8 @@ export const PRIORITY: Readonly<Record<FilterCategory, number>> = {
  */
 export const AMBIGUOUS_WORDS = wordSet(`
   대가리 대갈
+  쫄보 개드립 꼴통 폐급 기레기 렉카충 찌질이 싸가지 깝죽 개소리 엿먹어
+  삼엽충 버팔로 똥꼬 똥구멍 ゴミ
   게이 레즈 레즈비언 니가 내가 너가 네가 우리가 고추
   지루 쓰레기 조선족 노인네 잼민 잼민이 지체장애 장님 벙어리 귀머거리 절름발이 애자 고자 튀기 나치 간나 홍어 통구이 감자국 워마드 메갈리아 왜놈 양키
   오랑캐 망나니 매국노 얼간이 여편네 주둥이 똥개 쪼다 추남 추녀 맹추 호구 불한당 떨거지 뒤지 병맛 재기해
@@ -156,6 +158,13 @@ export const GUARDS: Readonly<Record<string, (c: GuardContext) => boolean>> = {
     return false;
   },
   '지랄': ({ suffix }) => /^(?:탄|버섯)/.test(suffix),
+  // 엄마없이 자랐다, 아빠없는 아이. 뒤에 욕이 오면 그대로 잡는다
+  '엄마없': (c) => parentless(c),
+  '아빠없': (c) => parentless(c),
+  // 애널 분석, 애널 보고서 (애널리스트 줄임말)
+  '애널': ({ suffix, after }) => /^\s*(?:분석|보고서|리포트|리서치|전망)/.test(suffix || after),
+  // 5개년 계획
+  '개년': ({ prefix, before }) => /\d\s*$/.test(before + prefix),
   '존나': ({ prefix, suffix, before, after, form }) => {
     if (form === '졸라' || form === '쫄라') {
       if (prefix !== '' && !INTERJECTION_RE.test(prefix)) return true;
@@ -184,7 +193,7 @@ export const GUARDS: Readonly<Record<string, (c: GuardContext) => boolean>> = {
   '씹': ({ suffix }) => /^(?:는|어|고|다|던|으|히|지|기|을|은|자|게|었|습|죠|혀|혔|힌|힐|힘|힙|혔|든|거나|던|네|도|음)/.test(suffix),
   '조까': ({ suffix }) => /^지/.test(suffix),
   '미친': ({ suffix, before, after }) =>
-    /^(?:듯|척)/.test(suffix) || /^\s*(?:듯|척|영향|효과|파장|파급|피해|존재감|연기|열연|가창력|매력|케미|활약|비주얼)/.test(after) ||
+    /^(?:듯|척)/.test(suffix) || /^\s*(?:듯|척|영향|효과|파장|파급|피해|존재감|연기|열연|가창력|매력|케미|활약|비주얼|퀄리티|가성비)/.test(after) ||
     /(?:영향|효과|피해|파장|손해|타격|파급|여파)[가-힣]{0,3}\s*(?:[가-힣]+\s+)?$/.test(before) || /(?:까지|에게|에)\s*$/.test(before),
   '꺼져': ({ suffix, before, after }) =>
     /^(?:있|가|간|갔|서|도|버렸|버린)/.test(suffix) || /^\s*(?:있|가는|간|갔|버렸|버린)/.test(after) ||
@@ -205,6 +214,10 @@ export const GUARDS: Readonly<Record<string, (c: GuardContext) => boolean>> = {
   '뒈질': ({ suffix }) => /^세라/.test(suffix),
   '호로': ({ before, prefix, after }) => /\d\s*$/.test(before + prefix) || /^\s*(?:록|롱|비)/.test(after)
 };
+
+function parentless({ suffix, after }: GuardContext): boolean {
+  return /^(?:이|는)/.test(suffix) && !/새끼|새키|놈|년(?!도)|련/.test(suffix + after);
+}
 
 /** 보다, 자다의 활용형 (보지 않는다, 자지 마) */
 function verbEnding({ prefix, suffix, before, after }: GuardContext): boolean {
@@ -243,6 +256,9 @@ export const SOLO_SHORTHAND: ReadonlyMap<string, { category: FilterCategory; roo
   ['tr', { category: 'profanity', root: 'ㅅㄲ' }]
 ] as const);
 
+/** 나이, 번호, 약어로도 흔해서 strict에서만 차단 */
+export const STRICT_SOLO = wordSet('18 ss sb');
+
 export const REVERSED_WORDS: ReadonlyMap<string, string> = new Map([
   ['발시', '시발'], ['랄지', '지랄'], ['끼새', '새끼'], ['나존', '존나']
 ]);
@@ -253,7 +269,8 @@ export const EXTRA_EXCEPTIONS = `
 새끼손가락|새끼발가락|새끼고양이|새끼강아지|새끼호랑이|새끼줄|보지마|보지말|보지않|보지못|해보지|가보지|알아보지|물어보지|찾아보지|써보지|들어보지|만나보지
 발기인|발기문|시바견|시바이누|보지도않|잠자지|오랄비|오랄테스트|호모사피엔스|운지버섯|운지법|자지러지|보자기|애미레이트|야동면|보지원|자지원|초보지원|후보지원
 음란물유포|정보통신망|사정하에|삼시세끼|깜둥이다|엄창난|개똥벌레|미친존재감|니미츠|자위대|자위권|자위적|병신일주|망할지|창녀석|별창고
-ばかり|シナリオ|シナジー|カスタ|カステラ|マスカス|チョンマゲ|ブスケ|しねま|しかしね|かすみ|かすか|あほうどり|ごみばこ|ボケ味|サブス|ゴミムシ|うざいな
+페도라|불알친구|부랄친구|불알 친구|부랄 친구
+ばかり|バカンス|シナリオ|シナジー|カスタ|カステラ|マスカス|チョンマゲ|ブスケ|しねま|しかしね|かすみ|かすか|あほうどり|ごみばこ|ボケ味|サブス|ゴミムシ|うざいな
 司马迁|司马懿|司马光|司马昭|司马相如|司马炎|司马师
 `.trim().split(/[|\n]/);
 
